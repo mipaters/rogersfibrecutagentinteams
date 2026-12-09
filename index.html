@@ -1,11 +1,389 @@
 <!doctype html>
 <html lang="en-CA" dir="ltr">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cut-to-Crew · Rogers fibre-cut agents demo</title>
 <meta name="description" content="Rogers × Microsoft: agentic fibre-cut incident management demo. NOC engineer in Teams on the left, agents and systems on the right.">
-<link rel="stylesheet" href="assets/styles.css">
+<style>
+:root {
+  --bg: #f4f4f5; --card: #ffffff; --ink: #18181b; --muted: #5f5f68; --line: #dedee3;
+  --red: #da291c; --red-ink: #b3150b; --red-soft: #fdecea;
+  --teams: #5b5fc7; --teams-soft: #e8ebfa; --teams-bg: #f5f5f5;
+  --ok: #107c41; --ok-soft: #e6f4ea; --warn: #8a5300; --warn-soft: #fff4ce;
+  --amber: #fbbf24; --dark: #111114;
+  --r: 8px; --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root { --bg: #f4f4f5; } }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--font); color: var(--ink); background: var(--bg); font-size: 14px; line-height: 1.4; min-height: 100vh; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; opacity: .5; }
+:focus-visible { outline: 2px solid var(--teams); outline-offset: 2px; }
+kbd { font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: #fff; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; inset-inline-start: -9999px; }
+.skip:focus { inset-inline-start: 8px; top: 8px; z-index: 99; background: #fff; padding: 8px 12px; border-radius: 6px; }
+.muted { color: var(--muted); }
+
+/* top bar */
+.top { display: flex; align-items: center; gap: 20px; padding: 0 18px; height: 52px; background: var(--dark); color: #fff; position: sticky; top: 0; z-index: 20; }
+.brand { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.logo { width: 26px; height: 26px; border-radius: 6px; background: var(--red); display: grid; place-items: center; font-weight: 800; }
+.brand-n { font-weight: 700; font-size: 15px; }
+.brand-s { color: #b5b5bd; font-size: 12px; }
+.tabs { display: flex; height: 100%; gap: 2px; }
+.tabs button { background: none; border: 0; border-bottom: 3px solid transparent; color: #c9c9cf; padding: 0 12px; height: 100%; }
+.tabs button:hover { color: #fff; }
+.tabs button[aria-current="page"] { color: #fff; font-weight: 600; border-bottom-color: var(--red); }
+.tour-btn { margin-inline-start: auto; position: relative; background: var(--amber); color: #1a1300; border: 0; border-radius: 8px; font-weight: 700; padding: 8px 14px; box-shadow: 0 0 0 4px rgba(251, 191, 36, .35); white-space: nowrap; }
+.tour-btn:hover { background: #fcd34d; }
+.tour-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.pulse { position: absolute; top: -4px; inset-inline-end: -4px; width: 12px; height: 12px; border-radius: 50%; background: #fde68a; }
+.pulse::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #fde68a; animation: ping 1.6s infinite; }
+@keyframes ping { 0% { transform: scale(1); opacity: .8; } 100% { transform: scale(2.6); opacity: 0; } }
+
+/* buttons */
+.btn { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 10px; font-size: 13px; white-space: nowrap; }
+.btn:hover:not(:disabled) { background: #f0f0f3; }
+.btn-primary { background: var(--red); border-color: var(--red); color: #fff; font-weight: 600; }
+.btn-primary:hover:not(:disabled) { background: var(--red-ink); }
+.btn-ghost { background: transparent; border-color: transparent; }
+.btn-toggle[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.seg { border: 1px solid var(--line); background: #fff; padding: 5px 10px; font-size: 13px; border-radius: 0; margin-inline-start: -1px; white-space: nowrap; }
+.seg:first-child { border-start-start-radius: 6px; border-end-start-radius: 6px; }
+.seg:last-child { border-start-end-radius: 6px; border-end-end-radius: 6px; }
+.seg[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 600; position: relative; }
+.chip { border: 1px solid var(--teams); color: var(--teams); background: #fff; border-radius: 999px; padding: 3px 10px; font-size: 12.5px; }
+.chip:hover { background: var(--teams-soft); }
+
+/* run */
+main { flex: 1; display: flex; flex-direction: column; }
+.view { outline: none; }
+.view[hidden] { display: none !important; }
+.run { display: flex; flex-direction: column; padding: 10px 14px 0; gap: 6px; height: calc(100vh - 80px); min-height: 760px; }
+.bar { display: flex; align-items: center; gap: 10px 12px; flex-wrap: wrap; flex: none; }
+.segs { display: flex; }
+.phases { list-style: none; display: flex; gap: 5px; margin: 0; padding: 0; }
+.ph { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #a1a1aa; background: #fff; padding: 0; }
+.ph.done { background: var(--ink); border-color: var(--ink); }
+.ph.cur { border-color: var(--red); background: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+.runstate { margin: 0; font-size: 12.5px; color: var(--muted); padding: 3px 9px; border-radius: 999px; background: #e9e9ee; }
+.runstate.go { background: #e0f2fe; color: #075985; }
+.runstate.wait { background: var(--warn-soft); color: var(--warn); font-weight: 600; }
+.runstate.done { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.ctrls { margin-inline-start: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.speed { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.speed button { border: 0; background: #fff; padding: 5px 8px; font-size: 12.5px; }
+.speed button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.setup-row { display: flex; align-items: center; gap: 10px; flex: none; min-width: 0; }
+.setup { margin: 0; color: var(--muted); font-size: 13px; min-width: 0; }
+.runstate { flex: none; }
+
+.split { display: grid; grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); gap: 12px; flex: 1; min-height: 600px; outline: none; }
+.pane { display: flex; flex-direction: column; min-height: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.pane-h { margin: 0; font-size: 13px; font-weight: 700; padding: 8px 12px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: .03em; }
+.pane-h small { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); margin-inline-start: auto; }
+.dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+.dot-teams { background: var(--teams); }
+.dot-sys { background: var(--red); }
+
+/* Teams */
+.teams { flex: 1; display: grid; grid-template-columns: 56px 190px minmax(0, 1fr); min-height: 0; background: var(--teams-bg); }
+.t-rail { background: #ebebeb; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 8px; font-size: 10px; color: #616161; border-inline-end: 1px solid #e0e0e0; }
+.t-rail span { width: 48px; text-align: center; padding: 22px 0 4px; border-radius: 6px; position: relative; }
+.t-rail span::before { content: ""; position: absolute; top: 4px; left: 50%; width: 16px; height: 14px; transform: translateX(-50%); border: 2px solid currentColor; border-radius: 4px; }
+.t-rail .on { color: var(--teams); font-weight: 700; background: #fff; }
+.t-side { background: #fafafa; border-inline-end: 1px solid #e0e0e0; overflow: auto; }
+.t-side-h { font-weight: 700; margin: 0; padding: 12px 12px 6px; font-size: 15px; }
+.t-list { list-style: none; margin: 0; padding: 0 6px; }
+.t-item { display: flex; gap: 8px; align-items: center; width: 100%; text-align: start; border: 0; background: none; padding: 7px 6px; border-radius: 6px; }
+button.t-item:hover { background: #f0f0f0; }
+.t-item.on { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+.t-item.ghost { opacity: .6; }
+.t-item-b { min-width: 0; display: flex; flex-direction: column; }
+.t-item-n { font-weight: 600; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-item-p { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-conv { display: flex; flex-direction: column; min-height: 0; background: #fff; }
+.t-head { display: flex; gap: 10px; align-items: center; padding: 9px 14px; border-bottom: 1px solid #e6e6e6; }
+.t-head-b { min-width: 0; }
+.t-head-n { margin: 0; font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.t-head-s { margin: 0; font-size: 11.5px; color: var(--muted); }
+.t-head-m { margin-inline-start: auto; display: flex; }
+.t-head-m .av { margin-inline-start: -6px; border: 2px solid #fff; }
+.t-msgs { flex: 1; overflow: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 12px; background: #f5f5f5; scroll-behavior: smooth; }
+.t-empty { margin: auto; text-align: center; color: var(--muted); }
+.t-empty-h { font-weight: 600; color: var(--ink); }
+.t-sys { text-align: center; font-size: 12px; color: var(--muted); margin: 0; }
+.t-msg { display: flex; gap: 8px; align-items: flex-start; max-width: 100%; }
+.t-msg.mine { flex-direction: row-reverse; }
+.t-msg-b { min-width: 0; flex: 1; max-width: 100%; }
+.t-msg:not(:has(.ac)) .t-msg-b { flex: 0 1 auto; max-width: 88%; }
+.t-msg.mine .t-msg-b { display: flex; flex-direction: column; align-items: flex-end; }
+.t-meta { margin: 0 0 3px; font-size: 11.5px; color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.t-name { font-weight: 600; color: var(--ink); }
+.t-tag { font-size: 10px; border: 1px solid #c7c7c7; border-radius: 3px; padding: 0 4px; color: #616161; }
+.t-bubble { background: #fff; border-radius: 6px; padding: 7px 10px; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); font-size: 13.5px; }
+.t-msg.mine .t-bubble { background: var(--teams-soft); }
+.t-file { margin-top: 5px; display: inline-flex; gap: 8px; align-items: center; background: #fff; border: 1px solid #e0e0e0; border-radius: 6px; padding: 6px 10px; font-size: 12.5px; }
+.t-file-i { background: #c4314b; color: #fff; font-size: 10px; font-weight: 700; padding: 3px 4px; border-radius: 3px; }
+.t-typing { margin: 0; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.dots { display: inline-flex; gap: 3px; }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: #8a8a8a; animation: bounce 1s infinite; }
+.dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes bounce { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-4px); } }
+.t-asks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 0 14px; background: #fff; }
+.t-asks:not(:empty) { padding-top: 8px; }
+.t-asks-l { font-size: 11.5px; color: var(--muted); }
+.t-compose { margin: 8px 14px 12px; border: 1px solid #e0e0e0; border-bottom: 2px solid var(--teams); border-radius: 6px; padding: 8px 10px; color: #9a9a9a; font-size: 13px; }
+
+.av { width: 30px; height: 30px; border-radius: 50%; background: var(--c, #888); color: #fff; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; flex: none; }
+.av-agent { border-radius: 8px; }
+.av-group { background: #8b8cc7; border-radius: 8px; width: 30px; height: 30px; color: #fff; display: inline-grid; place-items: center; font-weight: 700; flex: none; }
+.av-sm { width: 24px; height: 24px; font-size: 9.5px; }
+.av-xs { width: 18px; height: 18px; font-size: 8.5px; border-radius: 5px; }
+
+/* adaptive card */
+.ac { background: #fff; border: 1px solid #e0e0e0; border-top: 3px solid var(--teams); border-radius: 6px; padding: 10px 12px; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); max-width: 560px; }
+.ac-gate { border-top-color: var(--red); }
+.ac-guard { border-top-color: #c27c0e; background: #fffbeb; }
+.ac-top { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.ac-badge { background: #c27c0e; color: #fff; border-radius: 3px; padding: 1px 6px; font-weight: 700; letter-spacing: .02em; }
+.ac-title { margin: 4px 0 6px; font-weight: 700; font-size: 14.5px; }
+.ac-text { margin: 0 0 8px; font-size: 13px; }
+.ac-facts { display: grid; grid-template-columns: minmax(90px, max-content) minmax(0, 1fr); gap: 3px 12px; margin: 0 0 6px; font-size: 12.5px; }
+.ac-facts dt { color: var(--muted); }
+.ac-facts dd { margin: 0; font-weight: 600; }
+.ac-list { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 6px; }
+.ac-list th { text-align: start; color: var(--muted); font-weight: 600; border-bottom: 1px solid #e6e6e6; padding: 3px 6px 3px 0; }
+.ac-list td { border-bottom: 1px solid #f0f0f0; padding: 3px 6px 3px 0; }
+.ac-callout { margin: 6px 0; background: var(--warn-soft); color: #5c3b00; border-radius: 4px; padding: 6px 8px; font-size: 12.5px; font-weight: 600; }
+.ac-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border-top: 1px solid #eee; padding-top: 8px; margin-top: 4px; }
+.ac-actions .btn-primary { animation: glow 1.6s infinite; }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(218, 41, 28, .45); } 50% { box-shadow: 0 0 0 6px rgba(218, 41, 28, 0); } }
+.ac-wait { width: 100%; margin: 0; font-size: 12px; color: var(--warn); font-weight: 600; }
+.ac-ok { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid #eee; color: var(--ok); font-weight: 600; font-size: 12.5px; }
+
+/* right pane */
+.right { background: #fbfbfc; }
+.r-top { display: grid; grid-template-columns: minmax(0, 1fr) 210px; gap: 8px; padding: 6px 10px 0; }
+.r-map { margin: 0; }
+.r-map figcaption { font-size: 11px; color: var(--muted); }
+.map { width: 100%; height: auto; display: block; }
+.map text { font-family: var(--font); }
+.m-zone { stroke: #9b9ba5; stroke-dasharray: 4 5; stroke-width: 1.25; }
+.m-zone-hold { fill: rgba(218, 41, 28, .06); }
+.m-zone-t { fill: var(--muted); font-size: 19px; }
+.m-zone-t.hold { fill: var(--red-ink); font-weight: 700; }
+.m-prot { fill: none; stroke: #9b9ba5; stroke-width: 2; stroke-dasharray: 6 6; }
+.m-prot.on { stroke: var(--ok); stroke-width: 4; stroke-dasharray: none; }
+.m-prot-t { font-size: 19px; font-weight: 600; fill: var(--ink); }
+.m-cable { stroke: #52525b; stroke-width: 6; stroke-linecap: round; }
+.m-seg { fill: rgba(245, 158, 11, .22); stroke: #b45309; stroke-width: 1.5; }
+.m-seg-t { fill: #92400e; font-size: 18px; font-weight: 600; }
+.m-sc { stroke: #3f3f46; stroke-width: 2; }
+.m-sc-t { fill: var(--muted); font-size: 15px; }
+.m-pin circle { fill: #7c3aed; } .m-pin line { stroke: #7c3aed; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.m-pin text { fill: #5b21b6; font-size: 17px; font-weight: 600; }
+.m-raw { fill: #71717a; } .m-raw-t { fill: #52525b; font-size: 17px; }
+.m-band { fill: rgba(218, 41, 28, .18); stroke: var(--red-ink); stroke-width: 1; }
+.m-cut { stroke: var(--red); stroke-width: 4; stroke-linecap: round; fill: none; }
+.m-cut-t { fill: var(--red-ink); font-size: 19px; font-weight: 700; }
+.m-he { fill: #fff; stroke: var(--ink); stroke-width: 1.5; }
+.m-he-t { font-size: 16px; font-weight: 700; fill: var(--ink); }
+.m-he-n { font-size: 16px; fill: var(--ink); font-weight: 600; }
+.m-tech { fill: #0369a1; } .m-tech-i { fill: #fff; font-size: 13px; font-weight: 700; } .m-tech-t { fill: #075985; font-size: 17px; font-weight: 600; }
+.m-crew { fill: var(--ok); } .m-crew-i { fill: #fff; font-size: 14px; font-weight: 700; } .m-crew-t { fill: #0b5a2f; font-size: 17px; font-weight: 600; }
+
+.clock { border-inline-start: 1px solid var(--line); padding-inline-start: 10px; font-size: 12px; }
+.clock p { margin: 0; }
+.k-l { color: var(--muted); font-size: 11px; }
+.k-gap { margin-top: 6px !important; }
+.k-big { font-family: var(--mono); font-size: 30px; font-weight: 700; line-height: 1.1; }
+.k-s { color: var(--muted); font-size: 11.5px; }
+.k-today { font-weight: 600; color: #92400e; }
+.k-vs { display: flex; gap: 10px; margin-top: 2px; }
+.k-vs span { display: flex; flex-direction: column; }
+.k-vs small { color: var(--muted); font-size: 10.5px; }
+.k-vs b { font-size: 15px; }
+.k-new b { color: var(--red-ink); }
+
+.essentials { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; padding: 6px 10px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #fff; }
+.es-l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-inline-end: 4px; }
+.es { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; color: var(--muted); transition: all .3s; }
+.es.on { background: var(--ok-soft); border-color: #9bd3ae; color: var(--ok); font-weight: 600; }
+
+.board { flex: 1; min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 8px 10px; }
+.lane { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lane-h { display: flex; flex-direction: column; padding: 4px 6px; border-radius: 6px; background: #ececf0; }
+.lane-h span { font-weight: 700; font-size: 12.5px; }
+.lane-h small { color: var(--muted); font-size: 11px; }
+.sc { background: #fff; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; font-size: 12px; transition: border-color .3s, box-shadow .3s, opacity .3s; opacity: .62; }
+.sc.running { opacity: 1; border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, .15); }
+.sc.done { opacity: 1; border-color: #9bd3ae; }
+.sc-h { display: flex; gap: 6px; align-items: flex-start; }
+.sc-s { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #a1a1aa; flex: none; display: grid; place-items: center; font-size: 10px; margin-top: 1px; }
+.sc.done .sc-s { background: var(--ok); border-color: var(--ok); color: #fff; font-weight: 700; }
+.sc.running .sc-s { border-color: #0284c7; }
+.spin { width: 10px; height: 10px; border: 2px solid #0284c7; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.sc-t { margin: 0; font-weight: 600; font-size: 12.5px; line-height: 1.25; }
+.sc-a { margin: 4px 0 0; display: flex; align-items: center; gap: 5px; color: #3f3f46; font-size: 11.5px; }
+.sc-sys { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 3px; }
+.sc-sys span { font-size: 10.5px; background: #f1f1f4; border-radius: 3px; padding: 0 5px; color: #52525b; transition: background .2s; }
+.sc-sys span.hot { background: #0284c7; color: #fff; }
+.sc-today { margin: 5px 0 0; font-size: 11px; color: var(--red-ink); background: var(--red-soft); border-radius: 4px; padding: 2px 6px; }
+.sc-today span { font-weight: 700; }
+.sc.done .sc-today { text-decoration: line-through; color: #8b8b93; background: #f4f4f5; }
+
+.board.legacy { display: block; background: #fffdf5; }
+.lg-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.lg-head p { margin: 0; }
+.lg-sub { font-size: 12px; color: var(--muted); }
+.lg-flow { list-style: none; margin: 10px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; counter-reset: s; }
+.sticky { background: #fde2e1; border-radius: 3px; padding: 8px 10px; box-shadow: 2px 3px 0 rgba(0, 0, 0, .08); transform: rotate(-.6deg); position: relative; }
+.sticky:nth-child(even) { transform: rotate(.6deg); background: #fee8e7; }
+.sticky.now { outline: 3px solid var(--red); }
+.sticky.past { opacity: .55; }
+.st-n { margin: 0; font-weight: 700; font-size: 12.5px; }
+.st-w { margin: 3px 0; font-size: 11.5px; color: var(--muted); }
+.st-p { margin: 0; font-size: 12px; color: var(--red-ink); }
+.lg-bar { height: 10px; background: #f0e3e2; border-radius: 99px; overflow: hidden; }
+.lg-bar span { display: block; height: 100%; background: var(--red); transition: width .5s; }
+.lg-foot { font-size: 12px; color: var(--muted); }
+
+.console { height: 116px; flex: none; background: #0f1115; color: #d4d4d8; display: flex; flex-direction: column; }
+.console-h { margin: 0; padding: 4px 10px; font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: #a1a1aa; border-bottom: 1px solid #23252b; }
+.log { list-style: none; margin: 0; padding: 4px 10px 6px; overflow: auto; font-family: var(--mono); font-size: 11.5px; flex: 1; }
+.log li { padding: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lg-t { color: #71717a; }
+.lg-a { color: #fff; font-weight: 700; border-inline-start: 3px solid var(--c); padding-inline-start: 4px; }
+.lg-s { color: #7dd3fc; }
+.lg-idle { color: #71717a; }
+
+.notes { flex: none; margin: 8px 0 10px; background: #fffbea; border: 1px solid #f3e1a4; border-radius: 8px; padding: 6px 12px; font-size: 13px; }
+.notes[hidden] { display: none; }
+.nt-h { margin: 0; font-weight: 700; font-size: 12px; color: #7a5a00; }
+.notes ul { margin: 2px 0 0; padding-inline-start: 18px; display: flex; flex-wrap: wrap; gap: 2px 26px; }
+
+.fresh { animation: in .35s ease-out; }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* pages */
+.page { padding: 18px 22px 30px; max-width: 1200px; width: 100%; margin: 0 auto; }
+.pg-head h1 { margin: 0; font-size: 24px; }
+.pg-head p { margin: 4px 0 14px; color: var(--muted); }
+.cmp-tabs { display: flex; margin-bottom: 12px; }
+.cmp-hero { display: flex; justify-content: space-between; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px 18px; }
+.cmp-big { margin: 2px 0 0; font-size: 28px; font-weight: 700; }
+.old { color: #71717a; } .new { color: var(--red-ink); }
+.cmp-big .old { text-decoration: line-through; text-decoration-thickness: 2px; }
+.cmp-pct { text-align: center; } .cmp-pct b { display: block; font-size: 38px; color: var(--ok); line-height: 1; } .cmp-pct span { color: var(--muted); }
+.cmp-flows { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.cmp-flows section { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.cmp-flows h3 { margin: 0 0 8px; font-size: 15px; }
+.flow { list-style: none; margin: 0; padding: 0; }
+.flow li { display: grid; grid-template-columns: 82px 1fr; gap: 10px; padding: 6px 0; border-top: 1px solid #f0f0f2; }
+.flow li:first-child { border-top: 0; }
+.fl-m { font-family: var(--mono); font-size: 12.5px; color: var(--muted); text-align: end; }
+.flow.old .fl-m { color: #b91c1c; } .flow.new .fl-m { color: var(--ok); font-weight: 700; }
+.fl-b { display: flex; flex-direction: column; } .fl-b small { color: var(--muted); }
+.cmp-h { font-size: 16px; margin: 22px 0 8px; }
+.tbl { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 13.5px; }
+.tbl th, .tbl td { text-align: start; padding: 8px 12px; border-top: 1px solid #ececf0; vertical-align: top; }
+.tbl thead th { background: #f4f4f6; border-top: 0; font-size: 12.5px; color: var(--muted); }
+.tbl tbody th { font-weight: 600; }
+.tbl td.new { font-weight: 700; }
+.bars { display: flex; flex-direction: column; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.bar-row { display: grid; grid-template-columns: 210px 1fr; gap: 12px; align-items: center; }
+.bar-l { margin: 0; font-weight: 600; display: flex; flex-direction: column; } .bar-l small { font-weight: 400; color: var(--muted); font-size: 11.5px; }
+.bar-t { display: flex; flex-direction: column; gap: 3px; }
+.cbar { display: block; height: 18px; border-radius: 3px; position: relative; min-width: 4px; }
+.cbar.old { background: #d4d4d8; } .cbar.new { background: var(--red); }
+.cbar i { position: absolute; inset-inline-start: calc(100% + 8px); top: 0; font-style: normal; font-size: 12px; white-space: nowrap; line-height: 18px; }
+.cbar.old i { inset-inline-start: 8px; }
+.val-hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.kpi { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.kpi p { margin: 0; }
+.kpi-l { color: var(--muted); font-size: 12px; }
+.kpi-v { font-size: 26px; font-weight: 800; color: var(--red-ink); line-height: 1.2; }
+.kpi.big .kpi-v { font-size: 32px; }
+.kpi-s { font-size: 12px; color: var(--muted); }
+.pools { display: flex; flex-direction: column; gap: 10px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.pool { display: grid; grid-template-columns: 340px 1fr 70px; gap: 12px; align-items: center; }
+.pool-l { margin: 0; display: grid; grid-template-columns: 20px 1fr; gap: 8px; align-items: start; } .pool-l small { display: block; color: var(--muted); }
+.pool-n { width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 11px; display: inline-grid; place-items: center; flex: none; }
+.pool-t { height: 14px; background: #f1f1f4; border-radius: 99px; overflow: hidden; } .pool-t span { display: block; height: 100%; background: var(--red); }
+.pool-v { margin: 0; font-weight: 800; text-align: end; }
+.fine { font-size: 12px; color: var(--muted); }
+.calc { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+.calc-in { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.sl { display: flex; flex-direction: column; gap: 3px; }
+.sl-l { display: flex; justify-content: space-between; font-weight: 600; font-size: 13px; }
+.sl input { width: 100%; accent-color: var(--red); }
+.sl small { color: var(--muted); font-size: 11.5px; min-height: 0; }
+.calc-out { display: flex; flex-direction: column; gap: 10px; }
+.arch { display: flex; flex-direction: column; gap: 8px; }
+.ly { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; display: grid; grid-template-columns: 200px 1fr; gap: 12px; align-items: center; }
+.ly.accent { border-color: var(--red); background: #fff7f6; }
+.ly.sys { background: #f7f7f9; } .ly.gov { background: #f3f8f4; }
+.ly-h { margin: 0; font-weight: 700; font-size: 13px; }
+.ly-b { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.box { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 4px 9px; font-size: 12.5px; }
+.box.soft { background: transparent; border-style: dashed; }
+.ach { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 3px 8px 3px 4px; font-size: 12.5px; font-weight: 600; }
+.epics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.epic { border: 1px solid var(--line); border-radius: 8px; padding: 8px; display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; }
+.epic-h { width: 100%; margin: 0 0 2px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.steps { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 12px 34px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+
+/* overlays */
+.overlay { position: fixed; inset: 0; background: rgba(17, 17, 20, .55); display: grid; place-items: center; z-index: 50; padding: 20px; }
+.overlay[hidden] { display: none; }
+.dialog { background: #fff; border-radius: 14px; width: min(720px, 100%); max-height: calc(100vh - 40px); overflow: auto; padding: 22px 26px; position: relative; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); }
+.dialog.wide { width: min(900px, 100%); }
+.dialog h2 { margin: 2px 0 4px; font-size: 22px; }
+.x { position: absolute; top: 10px; inset-inline-end: 12px; border: 0; background: none; font-size: 24px; line-height: 1; padding: 4px 8px; }
+.tour-k, .sm-k { margin: 0; color: var(--red-ink); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.tour-l { margin: 0 0 12px; color: var(--muted); }
+.tour-b { min-height: 230px; font-size: 14px; }
+.tour-b p { margin: 0 0 10px; }
+.nl { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 7px; }
+.tour-dots { display: flex; gap: 5px; justify-content: center; margin: 10px 0; }
+.tour-dots span { width: 26px; height: 5px; border-radius: 99px; background: #e4e4e7; }
+.tour-dots span.on { background: var(--red); }
+.tour-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+.sm-hood { font-size: 13px; background: #f4f4f6; border-radius: 8px; padding: 8px 12px; }
+.sm-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+.foot { font-size: 11.5px; color: var(--muted); text-align: center; padding: 6px; }
+
+@media (max-width: 1700px) {
+  .teams { grid-template-columns: 64px minmax(0, 1fr); }
+  .t-rail, .t-side-h, .t-item-b, .t-item.ghost { display: none; }
+  .t-side { padding-top: 8px; }
+  .t-item { justify-content: center; padding: 6px 0; }
+  #btn-back span, #btn-reset span { display: none; }
+}
+@media (max-width: 1400px) { .brand-s { display: none; } .seg { padding: 5px 8px; font-size: 12.5px; } .bar { gap: 8px 10px; } }
+@media (max-width: 1100px) {
+  .run { height: auto; }
+  .split { grid-template-columns: 1fr; height: auto; }
+  .teams { height: 620px; }
+  .right .board { min-height: 420px; }
+  .teams { grid-template-columns: minmax(0, 1fr); }
+  .t-rail, .t-side { display: none; }
+  .brand-s { display: none; }
+  .cmp-flows, .val-hero, .calc, .sm-grid, .epics { grid-template-columns: 1fr; }
+  .pool { grid-template-columns: 1fr; }
+  .ly { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+</style>
 </head>
 <body>
 <a class="skip" href="#work">Skip to the demo</a>
@@ -103,7 +481,1526 @@
 </div>
 <p id="live" class="sr" aria-live="polite"></p>
 
-<script src="assets/scenarios.js"></script>
-<script src="assets/app.js"></script>
+<script>
+/*
+ * Cut-to-Crew demo: story data.
+ * Edit this file to change the story. No code changes are needed.
+ *
+ * Each scenario has:
+ *   legacy    today's process (label, minutes, who, pain) up to "crew rolling"
+ *   cards     the step cards on the Behind-the-scenes board, one lane per SOW activity
+ *   phases    the run. Each phase has a minute on the incident clock and an ordered list of events:
+ *     ["log", agentId, system, text]            a line in the agent trace console
+ *     ["step", cardId, "running" | "done"]     move a board card
+ *     ["chat", senderId, text, {file}]          a Teams message in the current chat
+ *     ["card", senderId, {title, text, facts, list, approval, callout, guardrail}]
+ *                                              an adaptive card; with `approval` the run pauses
+ *                                              until the presenter approves (human in the loop)
+ *     ["open", chatId]                         create / switch to a Teams chat
+ *     ["system", text]                         a grey Teams system line ("X added Y")
+ *     ["tick", essentialId]                    tick an incident essential
+ *     ["map", {..}]                            change the route map
+ *   asks      optional questions the engineer can ask an agent during that phase
+ *
+ * All names, IDs, readings and times are fictional.
+ */
+window.C2C = {
+  lanes: [
+    { id: "detect", label: "Detection", sub: "Identify the incident" },
+    { id: "diagnose", label: "Diagnosis", sub: "Understand what happened" },
+    { id: "coordinate", label: "Coordination", sub: "Coordinate the response" },
+    { id: "restore", label: "Restoration", sub: "Restore and verify" },
+  ],
+
+  essentials: {
+    incident: "One incident",
+    cause: "Cause confirmed",
+    location: "Break located",
+    impact: "Repair priority",
+    people: "Right people in",
+    crew: "Crew rolling",
+    decision: "Callout decided",
+    restored: "Restored and verified",
+  },
+
+  agents: {
+    concert: { name: "IBM Concert", short: "IC", color: "#525252", system: true, epic: "Rogers platform", does: "Alarm ingestion, correlation and auto-ticketing stay on Netcool / IBM Concert Operate." },
+    commander: { name: "Cut Commander", short: "CC", color: "#DA291C", epic: "Epic 2", does: "Owns the incident end to end, runs the other agents in parallel and keeps one time-stamped record." },
+    resolver: { name: "Circuit Resolver", short: "CR", color: "#7C3AED", epic: "Epic 1", does: "Resolves any identifier (address, INSIS ID, master circuit ID, street) to the master circuit and finds incidents that share fibre." },
+    investigator: { name: "Fault Investigator", short: "FI", color: "#2563EB", epic: "Epic 1", does: "Builds one fault summary from alarms, TAF results and change records, with confidence and evidence." },
+    pinpoint: { name: "OTDR & Pinpoint", short: "OP", color: "#0891B2", epic: "Epic 1", does: "Reads the OTDR, applies route corrections and learned offsets, and turns a distance into a street location." },
+    impact: { name: "Impact & Priority", short: "IP", color: "#B45309", epic: "Epic 3", does: "Produces the fibre usage report and the repair priority list by tube, for the fibre specialist to validate." },
+    dispatch: { name: "Dispatch & On-call", short: "DO", color: "#047857", epic: "Epic 2", does: "Finds the right on-call tech or crew, including third-party fibre crews, and builds the crew pack." },
+    bridge: { name: "Bridge & Comms", short: "BC", color: "#BE185D", epic: "Epic 2", does: "Sets up the Teams chat with the right people, keeps the fact card and drafts MIM and stakeholder updates." },
+    restoration: { name: "Restoration Verifier", short: "RV", color: "#4D7C0F", epic: "Epic 3", does: "Shows which nodes and links are back, tube by tube, and proposes close-out." },
+  },
+
+  people: {
+    me: { name: "Alex Morgan", role: "Transport NOC engineer", short: "AM", color: "#5B5FC7" },
+    dana: { name: "Dana Roy", role: "Fibre planner (UFP), on call", short: "DR", color: "#0E7490" },
+    okafor: { name: "Dele Okafor", role: "Head-end tech, Newkirk", short: "DO", color: "#9A3412" },
+    singh: { name: "Ravi Singh", role: "Head-end tech, Wolfdale", short: "RS", color: "#9A3412" },
+    marco: { name: "Marco Silva", role: "Crew 41 lead, GTA North fibre", short: "MS", color: "#166534" },
+    nina: { name: "Nina Hale", role: "Crew 9 lead, Toronto North fibre", short: "NH", color: "#166534" },
+    kfs: { name: "Kawartha Fibre Services", role: "Contract fibre crew", short: "KF", color: "#166534" },
+    priya: { name: "Priya Nair", role: "RB NOC", short: "PN", color: "#6D28D9" },
+    sam: { name: "Sam Patel", role: "Major Incident Manager", short: "SP", color: "#1D4ED8" },
+    lee: { name: "Jordan Lee", role: "Night NOC lead", short: "JL", color: "#5B5FC7" },
+  },
+
+  // SOW value model (Rogers fibre-cut automated repair), as stated in the draft SOW.
+  value: {
+    annual: "$5.6M",
+    threeYear: "$10.3M",
+    pools: [
+      { label: "Detect and diagnose fibre cuts in minutes", amount: 0.805, display: "$805K", note: "Top priority" },
+      { label: "Repair faster through autonomous dispatch", amount: 2.7, display: "$2.7M", note: "Largest: 47% of core value" },
+      { label: "Extend governed autonomy across the access network", amount: 2.1, display: "$2.1M", note: "" },
+      { label: "Grounded network assistant for engineers", amount: 0.108, display: "$108K", note: "" },
+    ],
+    outcomes: [
+      { outcome: "Identify cuts and consolidate alarms faster", kpi: "Mean time to detect", where: "A, B, C" },
+      { outcome: "Find the span, nodes, circuits and cause faster", kpi: "Engineering hours per diagnosis", where: "A, C" },
+      { outcome: "Accelerate repair decisions, work orders and dispatch", kpi: "Mean time to restore", where: "A, B, C" },
+      { outcome: "Less manual correlation, triage and coordination", kpi: "Manual touches per incident", where: "All" },
+      { outcome: "Fewer customers affected, for less time", kpi: "Customer outage minutes", where: "A, C" },
+      { outcome: "Better dispatch accuracy, fewer wasted callouts", kpi: "Right crew first time, people woken", where: "B, C, D" },
+    ],
+  },
+
+  scenarios: [
+    /* ------------------------------------------------------------------ A */
+    {
+      id: "A",
+      short: "A · No remote OTDR",
+      name: "After-hours cut, no remote OTDR",
+      setup: "17:32, Ciena DWDM span Newkirk to York Mills. No remote OTDR on the span, so a head-end tech must shoot it.",
+      startClock: "17:32",
+      metricLabel: "Alarm to crew rolling with a location",
+      metricPhase: "a8",
+      route: { name: "NK–YM-01", from: "Newkirk", to: "York Mills", lengthKm: 12.4, cable: "288-count, 24 tubes", closures: { first: 113, every: 0.81 }, zoneBreaksKm: [9.6], zones: ["GTA North", "York Region"] },
+      essentials: ["incident", "cause", "people", "impact", "location", "crew", "restored"],
+      legacy: [
+        { label: "Alarm storm to parent ticket", minutes: 20, who: "NOC analyst", pain: "Links ~137 tickets across 3 queues by hand" },
+        { label: "Fibre cut or equipment?", minutes: 15, who: "NOC analyst", pain: "Reads alarm types; varies East to West" },
+        { label: "Find the on-call head-end tech", minutes: 25, who: "NOC analyst", pain: "Power BI lookup, per-city lists, phone calls" },
+        { label: "Tech drives to the head-end", minutes: 50, who: "Head-end tech", pain: "Woken; no rack or port details" },
+        { label: "OTDR shot, PDF back to the NOC", minutes: 30, who: "Tech + NOC", pain: "NOC talks the tech to rack and port" },
+        { label: "Planner turns distance into a place", minutes: 45, who: "Fibre planner", pain: "After-hours callout; manual map work" },
+        { label: "Fibre usage report and priority list", minutes: 20, who: "Planner + NOC", pain: "Excel; the crew waits for it" },
+        { label: "Hand-off and crew dispatch", minutes: 45, who: "Teams on the phone", pain: "Calls between teams; no single record" },
+      ],
+      metrics: [
+        ["Alarm to one incident, all tickets linked", "20 min", "3 min"],
+        ["Customer tickets traced to the circuit", "~20 min each, in Google Maps", "Seconds, automatically"],
+        ["Fault diagnosed: cut or equipment", "35 min", "6 min"],
+        ["Fibre usage report and repair priority", "3 h 25 min", "15 min"],
+        ["Break located on a street", "3 h 5 min", "1 h 16 min"],
+        ["Alarm to crew rolling with a location", "4 h 10 min", "1 h 26 min"],
+        ["People woken", "5", "3"],
+        ["Restoration verified", "15–60 min of calls", "Live, tube by tube"],
+      ],
+      summary: [
+        ["Crew rolling", "1 h 26 min", "vs 4 h 10 min today"],
+        ["Faster", "66%", "alarm to crew with a location"],
+        ["Tickets linked by hand", "0", "vs ~137"],
+        ["People woken", "3", "vs 5"],
+        ["Human approvals", "9", "every decision that matters"],
+        ["Missed clue caught", "1", "first symptom 12 min early"],
+      ],
+      cards: [
+        { id: "a-ingest", lane: "detect", label: "Correlate alarms, auto-ticket parent", agent: "concert", systems: ["Netcool", "IBM Concert", "ESAP"], today: "Analyst links ~137 tickets by hand" },
+        { id: "a-resolve", lane: "detect", label: "Resolve customer tickets to master circuit", agent: "resolver", systems: ["INSIS", "Spatial GIS"], today: "Traced one at a time in Google Maps, ~20 min each" },
+        { id: "a-common", lane: "detect", label: "Multi-incident check: common fibre", agent: "resolver", systems: ["ServiceNow", "Spatial GIS"], today: "Related and simultaneous tickets get missed" },
+        { id: "a-fault", lane: "diagnose", label: "Fault summary: cut or equipment", agent: "investigator", systems: ["Netcool", "TAF", "Vendor EMS"], today: "Analyst reads alarm types, 15 min" },
+        { id: "a-otdr", lane: "diagnose", label: "OTDR distance to street location", agent: "pinpoint", systems: ["OTDR", "Spatial GIS"], today: "After-hours planner maps it, 45 min" },
+        { id: "a-oncall", lane: "coordinate", label: "Page head-end tech with rack and port", agent: "dispatch", systems: ["ServiceNow on-call", "Spatial Net"], today: "Power BI lookup and phone calls, 25 min" },
+        { id: "a-chat", lane: "coordinate", label: "Teams chat with only the right people", agent: "bridge", systems: ["Teams", "Outlook"], today: "Phone, email and bridges; no runbook" },
+        { id: "a-impact", lane: "coordinate", label: "Fibre usage report and splice priority", agent: "impact", systems: ["INSIS", "Usage reports"], today: "Crew waits ~40 min for the planner" },
+        { id: "a-dispatch", lane: "coordinate", label: "Crew pack and dispatch", agent: "dispatch", systems: ["ServiceNow dispatch", "IFS"], today: "Hand-off calls between teams, 45 min" },
+        { id: "a-verify", lane: "restore", label: "Tube-by-tube restoration check", agent: "restoration", systems: ["Vendor EMS", "INSIS"], today: "Confirming links are back takes 15–60 min" },
+        { id: "a-mim", lane: "restore", label: "MIM updates and close-out", agent: "bridge", systems: ["Outlook", "ServiceNow"], today: "Each update written by hand" },
+      ],
+      phases: [
+        {
+          id: "a1", minute: 3, title: "Alarm storm, one cable",
+          notes: ["Same alarms and ESAP rules as today. IBM Concert keeps correlation and auto-ticketing.", "The agent adds what Concert can't: customer tickets that arrive as an address or circuit ID, resolved to the master circuit in seconds.", "The engineer approves. Agents recommend, people decide."],
+          events: [
+            ["open", "commander"],
+            ["step", "a-ingest", "running"],
+            ["log", "concert", "Netcool", "137 events in 6 min: Transport 61, Access 48, RB 28"],
+            ["log", "concert", "IBM Concert", "Correlated 112 network alarms. Parent INC0487211 auto-ticketed"],
+            ["step", "a-ingest", "done"],
+            ["step", "a-resolve", "running"],
+            ["log", "resolver", "ServiceNow", "25 tickets arrived as addresses, INSIS IDs and circuit IDs"],
+            ["log", "resolver", "INSIS", "Resolved 24 of 25 to master circuits on cable C-288-NK-YM"],
+            ["log", "resolver", "Spatial GIS", "All 24 sit between closures SC-115 and SC-119 (km 2.4 to 5.6)"],
+            ["step", "a-resolve", "done"],
+            ["map", { segment: [2.4, 5.6] }],
+            ["chat", "commander", "Possible fibre cut on NK–YM-01. 136 of 137 events in the last 6 minutes share one cable."],
+            ["card", "commander", {
+              title: "One cable, one incident",
+              facts: [["Parent", "INC0487211 (IBM Concert)"], ["Linked", "112 alarms + 24 customer tickets"], ["Cable", "C-288-NK-YM, SC-115 to SC-119"], ["Left out", "1 power alarm, Wolfdale hut"]],
+              approval: { action: "Approve parent incident", by: "me" },
+            }],
+            ["log", "commander", "ServiceNow", "136 children linked to INC0487211"],
+            ["tick", "incident"],
+          ],
+          asks: [{ q: "Why is the Wolfdale alarm left out?", from: "resolver", a: "It is a rectifier alarm on the Wolfdale hut, raised 4 minutes before the first optical alarm. No circuit on C-288-NK-YM passes through Wolfdale, so it stays a separate ticket." }],
+        },
+        {
+          id: "a2", minute: 6, title: "Fibre cut, not equipment",
+          notes: ["This is the NOC's own expertise written down as evidence, and it runs the same way East and West.", "TAF still runs its runbook. The agent reads the result, it doesn't replace it."],
+          events: [
+            ["step", "a-fault", "running"],
+            ["log", "investigator", "Netcool", "OSC loss of signal, both directions, Ciena 6500 NK-YM-01"],
+            ["log", "investigator", "Vendor EMS", "Line amp LA-07 down; no card failure alarm"],
+            ["log", "investigator", "ServiceNow", "No changes or maintenance on the span in 14 days"],
+            ["log", "investigator", "TAF", "Runbook RB-OPT-12 ran: no remote OTDR on this span"],
+            ["step", "a-fault", "done"],
+            ["card", "investigator", {
+              title: "Fibre cut, 94% confidence",
+              list: { head: ["Signal", "Reading"], rows: [["OSC loss of signal", "Both directions, same second"], ["Line amp LA-07", "Down, no card alarm"], ["Changes on span", "None in 14 days"], ["Remote OTDR", "Not available, tech needed"]] },
+              approval: { action: "Accept fault summary", by: "me" },
+            }],
+            ["tick", "cause"],
+          ],
+          asks: [{ q: "Could it be the amplifier?", from: "investigator", a: "Unlikely. A failed amp card raises its own equipment alarm and there is none. Loss of signal on the OSC in both directions in the same second points to the fibre between the sites." }],
+        },
+        {
+          id: "a3", minute: 8, title: "Guardrail: an earlier ticket on the same fibre",
+          notes: ["The draft SOW calls this out: simultaneous and related cuts get missed today.", "Here the agent finds a ticket raised 12 minutes before the storm. It is the first symptom, and it tells us where to look."],
+          events: [
+            ["step", "a-common", "running"],
+            ["log", "resolver", "ServiceNow", "Multi-incident check: 41 open tickets in GTA North"],
+            ["log", "resolver", "Spatial GIS", "INC0487198 (17:20, node N-2290) is fed from C-288-NK-YM at km 4.1"],
+            ["step", "a-common", "done"],
+            ["map", { pins: [{ km: 4.1, label: "N-2290, first symptom 17:20" }] }],
+            ["card", "resolver", {
+              guardrail: true,
+              title: "Earlier ticket on the same fibre",
+              text: "INC0487198 was opened at 17:20 by the Access NOC for one node at Bayview and Sheppard. Its feeder leaves this cable at km 4.1. It is the first symptom of this cut, not a separate outage.",
+              facts: [["Ticket", "INC0487198, 1 HFC node"], ["Feeder joins cable", "km 4.1, near SC-117"]],
+              callout: "Avoided: a second crew sent to a 'separate' outage. Gained: an early clue to the break location.",
+              approval: { action: "Link as child", by: "me" },
+            }],
+          ],
+          asks: [],
+        },
+        {
+          id: "a4", minute: 11, title: "Head-end tech paged with rack and port",
+          notes: ["No Power BI hunt and no phone tree. On-call comes from ServiceNow.", "The tech drives in with the exact shelf, slot and port already in hand."],
+          events: [
+            ["step", "a-oncall", "running"],
+            ["log", "dispatch", "ServiceNow on-call", "On call, Newkirk head-end: Dele Okafor"],
+            ["log", "dispatch", "Spatial Net", "OTDR test access: rack R14, shelf 2, slot 7, port 3"],
+            ["card", "dispatch", {
+              title: "Page the Newkirk head-end tech?",
+              facts: [["On call", "Dele Okafor"], ["Rack / shelf", "R14 / shelf 2"], ["Slot / port", "Slot 7 / port 3 (OTDR access)"], ["Drive", "50 min"], ["Why", "No remote OTDR on this span"]],
+              approval: { action: "Page head-end tech", by: "me" },
+            }],
+            ["log", "dispatch", "Teams", "Paged Dele Okafor with the rack card"],
+            ["step", "a-oncall", "done"],
+            ["map", { tech: "paged" }],
+          ],
+          asks: [],
+        },
+        {
+          id: "a5", minute: 12, title: "Teams chat with only the right people",
+          notes: ["The draft SOW's Epic 2: set up a Teams chat with the right people automatically.", "Access NOC on-call isn't woken. Its nodes are already linked as children."],
+          events: [
+            ["step", "a-chat", "running"],
+            ["log", "bridge", "Teams", "Created chat 'INC0487211 · Fibre cut NK–YM-01'"],
+            ["open", "incident"],
+            ["system", "Cut Commander added Dana Roy, Dele Okafor, Marco Silva, Priya Nair and Sam Patel"],
+            ["card", "bridge", {
+              title: "Incident fact card · P2",
+              facts: [["Cable", "C-288-NK-YM, km 2.4 to 5.6"], ["First symptom", "17:20 at km 4.1"], ["Head-end tech", "Dele Okafor, ETA 50 min"], ["MIM cycle", "P2, every 2 hours"], ["Not woken", "Access NOC and core NOC on-call"]],
+            }],
+            ["chat", "okafor", "On my way. Thanks for the rack card 👍"],
+            ["log", "bridge", "Outlook", "Stakeholder email drafted for MIM approval"],
+            ["step", "a-chat", "done"],
+            ["tick", "people"],
+            ["map", { tech: "enroute" }],
+          ],
+          asks: [],
+        },
+        {
+          id: "a6", minute: 15, title: "Repair priority before the crew arrives",
+          notes: ["Draft SOW Epic 3: the fibre usage report and priority list immediately, validated by the fibre specialist.", "Today the crew waits about 40 minutes for this after hours."],
+          events: [
+            ["step", "a-impact", "running"],
+            ["log", "impact", "INSIS", "88 circuits on C-288-NK-YM across 24 tubes"],
+            ["log", "impact", "Usage reports", "Fibre usage report generated"],
+            ["card", "impact", {
+              title: "Splice priority by tube",
+              list: { head: ["#", "Tube", "Services", "Pri"], rows: [["1", "Blue", "2 DWDM systems", "P1"], ["2", "Orange", "14 HFC nodes, North York", "P2"], ["3", "Green", "23 RB circuits, 4 with 4-h SLA", "P2"], ["4", "Brown", "1 wholesale lease", "P3"], ["5", "Slate–Aqua", "Dark and spare", "P4"]] },
+              approval: { action: "Validate priority list", by: "dana" },
+            }],
+            ["chat", "dana", "Validated. Green ahead of Brown is right with those 4 enterprise SLAs."],
+            ["step", "a-impact", "done"],
+            ["tick", "impact"],
+            ["log", "dispatch", "IFS", "Crew 41 pre-staged near Bayview and Sheppard"],
+            ["map", { crew: "staged" }],
+          ],
+          asks: [{ q: "Why is DWDM first?", from: "impact", a: "The Blue tube carries two DWDM systems with 58 channels between them, including the RB circuits' transport. Splicing Blue first restores the most services per splice." }],
+        },
+        {
+          id: "a7", minute: 76, title: "OTDR distance becomes a place",
+          notes: ["An OTDR gives you a distance. This gives everyone the same spot on the map.", "It agrees with the first-symptom clue at km 4.1."],
+          events: [
+            ["chat", "okafor", "Shot done from Newkirk.", { file: "OTDR_NK-YM-01_1846.pdf" }],
+            ["map", { tech: "onsite" }],
+            ["step", "a-otdr", "running"],
+            ["log", "pinpoint", "OTDR", "Reflective event at 4.20 km from Newkirk"],
+            ["log", "pinpoint", "Spatial GIS", "30 m slack loop stored at SC-116: subtract"],
+            ["log", "pinpoint", "Spatial GIS", "Break at km 4.17 ±150 m, 120 m past SC-117"],
+            ["log", "pinpoint", "ServiceNow", "Consistent with first symptom at km 4.1 (INC0487198)"],
+            ["step", "a-otdr", "done"],
+            ["map", { cutKm: 4.17, bandM: 150, rawKm: 4.2 }],
+            ["card", "pinpoint", {
+              title: "Break at km 4.17, Bayview Ave north of Sheppard",
+              facts: [["OTDR reading", "4.20 km, reflective"], ["Route correction", "−30 m slack loop, SC-116"], ["Predicted break", "km 4.17 ±150 m"], ["Nearest closure", "SC-117 at 4.05 km"], ["Cross-check", "Matches first symptom at km 4.1"]],
+              approval: { action: "Confirm location", by: "dana" },
+            }],
+            ["tick", "location"],
+          ],
+          asks: [{ q: "Why 4.17 and not 4.20?", from: "pinpoint", a: "The OTDR measures fibre length, not route length. 30 m of slack is coiled at SC-116, so the break sits 30 m closer along the street than the trace suggests." }],
+        },
+        {
+          id: "a8", minute: 86, title: "Crew pack to GTA North fibre",
+          notes: ["The hand-off that costs an hour today is now one approval.", "The crew was pre-staged at minute 15, so it is 6 minutes out."],
+          events: [
+            ["step", "a-dispatch", "running"],
+            ["log", "dispatch", "ServiceNow dispatch", "Work order WO-2290418 created"],
+            ["card", "dispatch", {
+              title: "Dispatch Crew 41?",
+              facts: [["Crew", "Crew 41, GTA North fibre"], ["Zone", "GTA North (York Region starts at km 9.6)"], ["Pack", "Location, route, splice order, safety notes"], ["Staged", "1.2 km away, ETA 6 min"]],
+              approval: { action: "Approve dispatch", by: "me" },
+            }],
+            ["map", { crew: "dispatched" }],
+            ["chat", "marco", "Rolling. ETA 6 minutes."],
+            ["step", "a-dispatch", "done"],
+            ["tick", "crew"],
+            ["log", "commander", "Scorecard", "Alarm to crew rolling with a location: 1 h 26 min (today ~4 h 10 min)"],
+          ],
+          asks: [],
+        },
+        {
+          id: "a9", minute: 168, title: "Restoration, tube by tube",
+          notes: ["Draft SOW Epic 3: live visibility of which nodes and links are back.", "MIM updates are drafted on cycle. A person still presses send."],
+          events: [
+            ["step", "a-verify", "running"],
+            ["chat", "marco", "Blue and Orange spliced. Working on Green."],
+            ["log", "restoration", "Vendor EMS", "Blue: Rx −14.2 dBm, 0 errors on both DWDM systems"],
+            ["log", "restoration", "INSIS", "Orange: 14 of 14 HFC nodes up"],
+            ["log", "restoration", "ServiceNow", "Green: 9 of 23 RB circuits confirmed"],
+            ["card", "restoration", {
+              title: "Restoration status",
+              list: { head: ["Tube", "State", "Check"], rows: [["Blue (DWDM)", "Spliced", "−14.2 dBm, 0 errors"], ["Orange (HFC)", "Spliced", "14 of 14 nodes up"], ["Green (RB)", "Splicing", "9 of 23 confirmed"], ["Brown", "Queued", "Carrier notified"]] },
+            }],
+            ["step", "a-mim", "running"],
+            ["card", "bridge", {
+              title: "MIM update #2 ready",
+              text: "Fibre cut on NK–YM-01 at Bayview Ave. DWDM and all 14 HFC nodes restored. Business circuits restoring now, 4 enterprise SLAs on track. Next update 22:20.",
+              approval: { action: "Send MIM update", by: "sam" },
+            }],
+            ["log", "bridge", "Outlook", "Update #2 sent to 42 stakeholders"],
+          ],
+          asks: [],
+        },
+        {
+          id: "a10", minute: 181, title: "Verified and closed",
+          notes: ["Every decision is time-stamped. The post-incident review writes itself.", "Close with the scorecard: 1 h 26 min versus 4 h 10 min."],
+          events: [
+            ["log", "restoration", "ServiceNow", "Green: 23 of 23 RB circuits confirmed"],
+            ["log", "restoration", "Vendor EMS", "Brown: carrier confirms lease up"],
+            ["step", "a-verify", "done"],
+            ["card", "commander", {
+              title: "All services restored. Close INC0487211?",
+              facts: [["Restored", "20:33, 4 of 4 tubes verified"], ["Customers", "14 nodes and 23 RB circuits back"], ["Record", "31 time-stamped decisions attached"]],
+              approval: { action: "Close incident", by: "me" },
+            }],
+            ["step", "a-mim", "done"],
+            ["tick", "restored"],
+            ["log", "commander", "ServiceNow", "INC0487211 closed with the full timeline"],
+          ],
+          asks: [],
+        },
+      ],
+    },
+
+    /* ------------------------------------------------------------------ C */
+    {
+      id: "C",
+      short: "C · Three zones",
+      name: "One cut, three field zones",
+      setup: "21:47, Nokia 1830 span Newkirk to Wolfdale, crossing York Region, Toronto North and Peel. No remote OTDR.",
+      startClock: "21:47",
+      metricLabel: "Alarm to the right regional crew rolling",
+      metricPhase: "c6",
+      route: { name: "NK–WD-04", from: "Newkirk", to: "Wolfdale", lengthKm: 27.6, cable: "144-count, 12 tubes", closures: { first: 701, every: 1.2 }, zoneBreaksKm: [9.2, 19.5], zones: ["York Region", "Toronto North", "Peel"] },
+      essentials: ["incident", "cause", "people", "location", "crew", "restored"],
+      legacy: [
+        { label: "Alarm storm to parent ticket", minutes: 20, who: "NOC analyst", pain: "Three zones, three slices of the same cut" },
+        { label: "Fibre cut or equipment?", minutes: 15, who: "NOC analyst", pain: "Reads alarm types" },
+        { label: "Work out which zone owns it", minutes: 30, who: "3 zone supervisors", pain: "Calls to three regional supervisors" },
+        { label: "Newkirk tech paged (default end)", minutes: 50, who: "Head-end tech", pain: "Farther end, 38 min drive plus paging" },
+        { label: "OTDR shot, PDF back to the NOC", minutes: 30, who: "Tech + NOC", pain: "Long shot, less accurate" },
+        { label: "Planner maps 17.6 km to a street", minutes: 40, who: "Fibre planner", pain: "After-hours callout" },
+        { label: "York crew sent, then re-routed", minutes: 45, who: "Zone supervisors", pain: "Wrong zone first; calls to re-route" },
+      ],
+      metrics: [
+        ["Alarm to one incident across zones", "20 min", "2 min"],
+        ["Zone that owns the repair identified", "1 h 5 min, by phone", "From the location itself"],
+        ["Head-end tech drive to OTDR", "38 min (Newkirk)", "18 min (Wolfdale)"],
+        ["Alarm to the right crew rolling", "3 h 50 min", "36 min"],
+        ["Crews sent to the wrong zone", "1", "0"],
+        ["People woken", "7", "3"],
+      ],
+      summary: [
+        ["Right crew rolling", "36 min", "vs 3 h 50 min today"],
+        ["Faster", "84%", "alarm to the right crew"],
+        ["Supervisor phone calls", "0", "vs 3+"],
+        ["People woken", "3", "vs 7"],
+        ["Wrong-zone dispatches", "0", "vs 1"],
+        ["Human approvals", "6", "every decision that matters"],
+      ],
+      cards: [
+        { id: "c-ingest", lane: "detect", label: "Correlate alarms, auto-ticket parent", agent: "concert", systems: ["Netcool", "IBM Concert"], today: "Each zone sees its own slice" },
+        { id: "c-resolve", lane: "detect", label: "One cable across three zones", agent: "resolver", systems: ["INSIS", "Spatial GIS"], today: "Three queues, three supervisors" },
+        { id: "c-fault", lane: "diagnose", label: "Fault summary: cut or equipment", agent: "investigator", systems: ["Netcool", "TAF"], today: "Analyst reads alarm types, 15 min" },
+        { id: "c-otdr", lane: "diagnose", label: "OTDR distance to location and zone", agent: "pinpoint", systems: ["OTDR", "Spatial GIS"], today: "Planner maps it; zone found by phone" },
+        { id: "c-headend", lane: "coordinate", label: "Pick the closer head-end", agent: "dispatch", systems: ["ServiceNow on-call", "Spatial GIS"], today: "Default end paged, 38 min drive" },
+        { id: "c-chat", lane: "coordinate", label: "Teams chat; zones notified, not paged", agent: "bridge", systems: ["Teams"], today: "Every zone supervisor called" },
+        { id: "c-crew", lane: "coordinate", label: "Dispatch the zone that owns the break", agent: "dispatch", systems: ["ServiceNow dispatch", "IFS"], today: "York crew first, then re-routed" },
+        { id: "c-verify", lane: "restore", label: "Restoration check and close-out", agent: "restoration", systems: ["Vendor EMS", "ServiceNow"], today: "Confirmed by phone, 15–60 min" },
+      ],
+      phases: [
+        {
+          id: "c1", minute: 2, title: "One cable, not three incidents",
+          notes: ["Today each zone sees its own slice and three supervisors start asking whose cut it is.", "The agent sees one cable."],
+          events: [
+            ["open", "commander"],
+            ["step", "c-ingest", "running"],
+            ["log", "concert", "Netcool", "61 events: Transport 44, wireless backhaul 11, enterprise 6"],
+            ["log", "concert", "IBM Concert", "Parent INC0487712 auto-ticketed"],
+            ["step", "c-ingest", "done"],
+            ["step", "c-resolve", "running"],
+            ["log", "resolver", "INSIS", "11 cell sites and 6 circuits resolved to cable NK-WD-04"],
+            ["log", "resolver", "Spatial GIS", "Cluster between km 15 and 21: Toronto North / Peel boundary"],
+            ["step", "c-resolve", "done"],
+            ["map", { segment: [15, 21] }],
+            ["chat", "commander", "Alarms from York Region, Toronto North and Peel all trace to one cable, NK–WD-04."],
+            ["card", "commander", {
+              title: "One cable, one incident",
+              facts: [["Parent", "INC0487712 (IBM Concert)"], ["Linked", "60 events across 3 zones"], ["Cluster", "km 15 to 21"], ["Zones touched", "Toronto North, Peel"]],
+              approval: { action: "Approve parent incident", by: "me" },
+            }],
+            ["tick", "incident"],
+          ],
+          asks: [{ q: "Why do York Region sites show alarms?", from: "resolver", a: "Two York Region cell sites are backhauled over this cable to the Wolfdale hub. They're in York, but their transport passes the break zone between km 15 and 21." }],
+        },
+        {
+          id: "c2", minute: 4, title: "Fibre cut, all 144 fibres dark",
+          notes: ["Same evidence the analyst would gather, assembled in seconds."],
+          events: [
+            ["step", "c-fault", "running"],
+            ["log", "investigator", "Netcool", "OSC loss of signal both directions, Nokia 1830 NK-WD-04"],
+            ["log", "investigator", "TAF", "No remote OTDR on this span"],
+            ["step", "c-fault", "done"],
+            ["card", "investigator", {
+              title: "Fibre cut, 95% confidence",
+              list: { head: ["Signal", "Reading"], rows: [["OSC loss of signal", "Both directions"], ["Power and card alarms", "None at either end"], ["Changes on span", "None in 21 days"], ["Remote OTDR", "Not available"]] },
+              approval: { action: "Accept fault summary", by: "me" },
+            }],
+            ["tick", "cause"],
+          ],
+          asks: [],
+        },
+        {
+          id: "c3", minute: 6, title: "Shoot from Wolfdale, not Newkirk",
+          notes: ["Today the default is the head-end that owns the route.", "The agent picks the end that's closer to the fault and faster to reach. A shorter shot is also more accurate."],
+          events: [
+            ["step", "c-headend", "running"],
+            ["log", "dispatch", "Spatial GIS", "Cluster is 6.6–12.6 km from Wolfdale, 15–21 km from Newkirk"],
+            ["log", "dispatch", "ServiceNow on-call", "Wolfdale: Ravi Singh, 18 min. Newkirk: 38 min"],
+            ["card", "dispatch", {
+              title: "Page the Wolfdale tech instead?",
+              list: { head: ["Head-end", "To cluster", "On call", "Drive"], rows: [["Wolfdale", "6.6–12.6 km", "Ravi Singh", "18 min"], ["Newkirk", "15–21 km", "On-call tech", "38 min"]] },
+              approval: { action: "Page Wolfdale tech", by: "me" },
+            }],
+            ["step", "c-headend", "done"],
+            ["map", { tech: "paged", techAt: "to" }],
+          ],
+          asks: [{ q: "Is a shorter shot really more accurate?", from: "pinpoint", a: "Yes. OTDR error grows with distance and with every splice the pulse passes. From Wolfdale the trace crosses 6 closures instead of 13." }],
+        },
+        {
+          id: "c4", minute: 7, title: "Zones notified, not paged",
+          notes: ["All three zones see the fact card. Nobody else is woken until we know who owns the break."],
+          events: [
+            ["step", "c-chat", "running"],
+            ["open", "incident"],
+            ["system", "Cut Commander added Dana Roy, Ravi Singh, Nina Hale and Sam Patel"],
+            ["card", "bridge", {
+              title: "Incident fact card · P2",
+              facts: [["Cable", "NK–WD-04, km 15 to 21"], ["OTDR", "Ravi Singh from Wolfdale, ETA 18 min"], ["Zones", "Toronto North, Peel notified; not paged"], ["MIM cycle", "P2, every 2 hours"]],
+            }],
+            ["chat", "singh", "Heading to Wolfdale now."],
+            ["step", "c-chat", "done"],
+            ["tick", "people"],
+          ],
+          asks: [],
+        },
+        {
+          id: "c5", minute: 33, title: "Break at km 17.6, Toronto North",
+          notes: ["The zone question that took three phone calls today is answered by the location itself."],
+          events: [
+            ["chat", "singh", "Shot from Wolfdale.", { file: "OTDR_NK-WD-04_2213.pdf" }],
+            ["map", { tech: "onsite", techAt: "to" }],
+            ["step", "c-otdr", "running"],
+            ["log", "pinpoint", "OTDR", "Event at 10.0 km from Wolfdale"],
+            ["log", "pinpoint", "Spatial GIS", "Route km 17.6 ±150 m; Toronto North (Peel starts at 19.5)"],
+            ["step", "c-otdr", "done"],
+            ["map", { cutKm: 17.6, bandM: 150 }],
+            ["card", "pinpoint", {
+              title: "Break at route km 17.6, Toronto North",
+              facts: [["OTDR from Wolfdale", "10.0 km"], ["Predicted break", "km 17.6 ±150 m"], ["Nearest closure", "SC-715 at 18.0 km"], ["Owning zone", "Toronto North (1.9 km from Peel)"]],
+              approval: { action: "Confirm location", by: "dana" },
+            }],
+            ["tick", "location"],
+          ],
+          asks: [],
+        },
+        {
+          id: "c6", minute: 36, title: "Right crew, first time",
+          notes: ["Today the York crew rolls first because Newkirk owns the route, then gets re-routed.", "Peel stands by; York Region is never called."],
+          events: [
+            ["step", "c-crew", "running"],
+            ["log", "dispatch", "IFS", "Toronto North Crew 9: 22 min. Peel Crew 4: 15 min. York Crew 12: 41 min"],
+            ["card", "dispatch", {
+              title: "Dispatch Toronto North Crew 9?",
+              list: { head: ["Zone", "Crew", "Drive", "Action"], rows: [["Toronto North", "Crew 9", "22 min", "Dispatch"], ["Peel", "Crew 4", "15 min", "Stand by"], ["York Region", "Crew 12", "41 min", "Not called"]] },
+              approval: { action: "Approve dispatch", by: "me" },
+            }],
+            ["map", { crew: "dispatched", crewLabel: "Toronto North Crew 9" }],
+            ["chat", "nina", "Crew 9 rolling. 22 minutes."],
+            ["step", "c-crew", "done"],
+            ["tick", "crew"],
+            ["log", "commander", "Scorecard", "Alarm to right crew rolling: 36 min (today ~3 h 50 min)"],
+          ],
+          asks: [{ q: "Peel is closer. Why not send Peel?", from: "dispatch", a: "Policy: the zone that owns the break owns the repair, for permits and splice records. Peel stays on standby in case the band crosses the boundary, but at ±150 m the break is 1.9 km inside Toronto North." }],
+        },
+        {
+          id: "c7", minute: 140, title: "Verified and closed",
+          notes: ["Close with the scorecard: right crew in 36 minutes versus 3 h 50 min."],
+          events: [
+            ["step", "c-verify", "running"],
+            ["log", "restoration", "Vendor EMS", "All 42 DWDM channels clean"],
+            ["log", "restoration", "INSIS", "11 of 11 cell sites, 6 of 6 circuits up"],
+            ["step", "c-verify", "done"],
+            ["card", "commander", {
+              title: "All services restored. Close INC0487712?",
+              facts: [["Restored", "00:07, all tubes verified"], ["Record", "19 time-stamped decisions attached"]],
+              approval: { action: "Close incident", by: "me" },
+            }],
+            ["tick", "restored"],
+          ],
+          asks: [],
+        },
+      ],
+    },
+
+    /* ------------------------------------------------------------------ B */
+    {
+      id: "B",
+      short: "B · Zero-touch",
+      name: "Zero-touch: remote OTDR",
+      setup: "14:20, rural route Peterborough to Kawartha Lakes. Remote OTDR is available through TAF, so nobody has to leave a building to locate it.",
+      startClock: "14:20",
+      metricLabel: "Alarm to crew rolling to the right spot",
+      metricPhase: "b3",
+      route: { name: "PB-KW-03", from: "Peterborough", to: "Kawartha Lakes", lengthKm: 34, cable: "144-count, 12 tubes", closures: { first: 301, every: 2.6 } },
+      essentials: ["incident", "location", "people", "crew", "restored"],
+      legacy: [
+        { label: "Alarms to parent ticket", minutes: 15, who: "NOC analyst", pain: "Manual linking" },
+        { label: "Remote OTDR result reviewed", minutes: 10, who: "NOC analyst", pain: "Raw reading, no route context" },
+        { label: "Planner validates distance", minutes: 40, who: "Fibre planner", pain: "Waits for the planner" },
+        { label: "Crew sent to 20.0 km", minutes: 20, who: "Calls between teams", pain: "Break is really at 21.0 km" },
+      ],
+      metrics: [
+        ["Alarm to crew rolling", "1 h 25 min", "6 min"],
+        ["Where the crew is sent", "20.0 km (1 km off)", "21.0 km ±200 m"],
+        ["Planner validation", "40 min wait", "One tap in Teams"],
+        ["Third-party crew engaged", "By phone", "Work order + Teams"],
+        ["People leaving a building to locate", "0", "0"],
+      ],
+      summary: [
+        ["Crew rolling", "6 min", "vs 1 h 25 min today"],
+        ["Faster", "93%", "alarm to crew rolling"],
+        ["Location error", "±200 m", "vs 1 km today"],
+        ["Human approvals", "4", "every decision that matters"],
+      ],
+      cards: [
+        { id: "b-ingest", lane: "detect", label: "Correlate alarms, auto-ticket parent", agent: "concert", systems: ["Netcool", "IBM Concert"], today: "Manual linking, 15 min" },
+        { id: "b-otdr", lane: "diagnose", label: "Remote OTDR with learned offset", agent: "pinpoint", systems: ["TAF", "Spatial GIS"], today: "Raw reading used as-is" },
+        { id: "b-chat", lane: "coordinate", label: "Teams chat with the right people", agent: "bridge", systems: ["Teams"], today: "Phone calls" },
+        { id: "b-crew", lane: "coordinate", label: "Dispatch contract fibre crew", agent: "dispatch", systems: ["ServiceNow dispatch"], today: "Contractor called by phone" },
+        { id: "b-verify", lane: "restore", label: "Restoration check and close-out", agent: "restoration", systems: ["Vendor EMS", "INSIS"], today: "Confirmed by phone" },
+      ],
+      phases: [
+        {
+          id: "b1", minute: 2, title: "One cut, one parent incident",
+          notes: ["Same detection as today. Correlation in seconds."],
+          events: [
+            ["open", "commander"],
+            ["step", "b-ingest", "running"],
+            ["log", "concert", "Netcool", "22 events: 19 Transport, 3 cell-site backhaul"],
+            ["log", "concert", "IBM Concert", "Parent INC0487590 auto-ticketed"],
+            ["step", "b-ingest", "done"],
+            ["map", { segment: [14, 26] }],
+            ["card", "commander", {
+              title: "One cable, one incident",
+              facts: [["Parent", "INC0487590"], ["Linked", "21 children"], ["Cable", "PB-KW-03, km 14 to 26"]],
+              approval: { action: "Approve parent incident", by: "me" },
+            }],
+            ["tick", "incident"],
+          ],
+          asks: [],
+        },
+        {
+          id: "b2", minute: 3, title: "Remote OTDR, offset corrected",
+          notes: ["Remote OTDR readings on this route have been 200 m to 1 km out.", "The agent learns the offset per route from confirmed repairs."],
+          events: [
+            ["step", "b-otdr", "running"],
+            ["log", "pinpoint", "TAF", "Runbook fired remote OTDR from Peterborough: 20.0 km"],
+            ["log", "pinpoint", "ServiceNow", "6 confirmed repairs on this route: break +0.9 to +1.1 km past reading"],
+            ["log", "pinpoint", "Spatial GIS", "Predicted break km 21.0 ±200 m, near SC-308"],
+            ["step", "b-otdr", "done"],
+            ["map", { cutKm: 21, bandM: 200, rawKm: 20 }],
+            ["card", "pinpoint", {
+              title: "Break at km 21.0, not 20.0",
+              facts: [["Raw reading", "20.0 km (TAF remote OTDR)"], ["Learned offset", "+1.0 km, 6 confirmed repairs"], ["Predicted break", "km 21.0 ±200 m"], ["Nearest closure", "SC-308 at 20.8 km"]],
+              approval: { action: "Confirm location", by: "dana" },
+            }],
+            ["tick", "location"],
+          ],
+          asks: [{ q: "Where does the 1 km offset come from?", from: "pinpoint", a: "Six past repairs on PB-KW-03 were found 0.9 to 1.1 km beyond the remote OTDR reading. The likely cause is undocumented slack and a re-route in 2019. I apply the average and widen the band to ±200 m." }],
+        },
+        {
+          id: "b3", minute: 6, title: "Contract crew sent to the right spot",
+          notes: ["Draft SOW Epic 2 includes coordinating third-party fibre dispatch.", "No head-end or planner trip on the critical path."],
+          events: [
+            ["step", "b-chat", "running"],
+            ["open", "incident"],
+            ["system", "Cut Commander added Dana Roy, Kawartha Fibre Services and Sam Patel"],
+            ["step", "b-chat", "done"],
+            ["tick", "people"],
+            ["step", "b-crew", "running"],
+            ["log", "dispatch", "ServiceNow dispatch", "Contractor work order WO-2290466 drafted"],
+            ["card", "dispatch", {
+              title: "Dispatch Kawartha Fibre Services?",
+              facts: [["Crew", "Contract crew, Peterborough"], ["Go to", "SC-308, km 21.0 ±200 m"], ["Drive", "28 min"], ["Work order", "WO-2290466"]],
+              approval: { action: "Approve dispatch", by: "me" },
+            }],
+            ["map", { crew: "dispatched", crewLabel: "Contract crew" }],
+            ["chat", "kfs", "Accepted. Crew rolling to SC-308."],
+            ["step", "b-crew", "done"],
+            ["tick", "crew"],
+            ["log", "commander", "Scorecard", "Alarm to crew rolling: 6 min (today ~1 h 25 min)"],
+          ],
+          asks: [],
+        },
+        {
+          id: "b4", minute: 95, title: "Verified and closed",
+          notes: ["This is what remote OTDR coverage is worth. The platform shows which routes to extend next."],
+          events: [
+            ["step", "b-verify", "running"],
+            ["log", "restoration", "INSIS", "3 of 3 cell sites back"],
+            ["step", "b-verify", "done"],
+            ["card", "commander", {
+              title: "Restored. Close INC0487590?",
+              facts: [["Restored", "15:55"], ["Break found at", "km 20.95, 50 m from prediction"]],
+              approval: { action: "Close incident", by: "me" },
+            }],
+            ["log", "pinpoint", "ServiceNow", "Offset model updated with repair #7"],
+            ["tick", "restored"],
+          ],
+          asks: [],
+        },
+      ],
+    },
+
+    /* ------------------------------------------------------------------ D */
+    {
+      id: "D",
+      short: "D · Don't wake me",
+      name: "Loss of redundancy at 02:10",
+      setup: "02:10, a protected span loses its working path. Traffic switches to protection. Is it worth waking anyone?",
+      startClock: "02:10",
+      metricLabel: "Alarm to callout decision",
+      metricPhase: "d3",
+      route: { name: "WD-SC-02", from: "Wolfdale", to: "Scarborough", lengthKm: 18.2, cable: "96-count, protected ring", closures: { first: 501, every: 1.5 }, protectedPath: true },
+      essentials: ["incident", "cause", "decision", "restored"],
+      legacy: [
+        { label: "Alarm reviewed by night analyst", minutes: 10, who: "NOC analyst", pain: "Unsure if it can wait" },
+        { label: "On-call specialist paged and woken", minutes: 15, who: "On-call specialist", pain: "Woken at 2 a.m." },
+        { label: "Specialist logs in, confirms P4", minutes: 20, who: "On-call specialist", pain: "Laptop, VPN, then 'it can wait'" },
+      ],
+      metrics: [
+        ["Alarm to callout decision", "45 min", "3 min"],
+        ["People woken", "2", "0"],
+        ["Evidence for the decision", "In someone's head", "Written, time-stamped"],
+        ["Escalation if things change", "Someone has to watch", "Automatic triggers"],
+      ],
+      summary: [
+        ["Callout decision", "3 min", "vs 45 min today"],
+        ["People woken", "0", "vs 2"],
+        ["Human approvals", "3", "the night lead still decides"],
+      ],
+      cards: [
+        { id: "d-ingest", lane: "detect", label: "Protection switch detected", agent: "concert", systems: ["Netcool", "IBM Concert"], today: "Analyst reviews alarm" },
+        { id: "d-fault", lane: "diagnose", label: "Customer impact and priority", agent: "investigator", systems: ["Vendor EMS", "ServiceNow"], today: "Specialist woken to confirm P4" },
+        { id: "d-hold", lane: "coordinate", label: "Hold callout until day shift", agent: "bridge", systems: ["ServiceNow", "Teams"], today: "Two people woken" },
+        { id: "d-day", lane: "restore", label: "Day-shift repair and verify", agent: "restoration", systems: ["Vendor EMS", "ServiceNow"], today: "Manual follow-up" },
+      ],
+      phases: [
+        {
+          id: "d1", minute: 0, title: "Protection switch on WD-SC-02",
+          notes: ["A real alarm. But is it worth waking someone?"],
+          events: [
+            ["open", "commander"],
+            ["step", "d-ingest", "running"],
+            ["log", "concert", "Netcool", "4 alarms: working path down, protection switch"],
+            ["log", "concert", "IBM Concert", "Ticket INC0487801 auto-created"],
+            ["step", "d-ingest", "done"],
+            ["map", { segment: [6, 9], protectionActive: true }],
+            ["chat", "commander", "Working path on WD-SC-02 is down and traffic has switched to protection. Checking impact before anyone is paged."],
+            ["tick", "incident"],
+          ],
+          asks: [],
+        },
+        {
+          id: "d2", minute: 2, title: "No customer impact: P4",
+          notes: ["The due diligence happens before anyone's phone rings."],
+          events: [
+            ["step", "d-fault", "running"],
+            ["log", "investigator", "Vendor EMS", "Protection path carrying 100% of traffic, 0 errors in 10 min"],
+            ["log", "investigator", "ServiceNow", "No customer tickets linked"],
+            ["step", "d-fault", "done"],
+            ["card", "investigator", {
+              title: "No customer impact, P4",
+              list: { head: ["Check", "Result"], rows: [["Protection path", "100% of traffic"], ["Errors", "0 in 10 min"], ["Light levels", "Normal"], ["Customer tickets", "None"]] },
+              approval: { action: "Accept P4", by: "me" },
+            }],
+            ["tick", "cause"],
+          ],
+          asks: [{ q: "What if the protection path fails too?", from: "investigator", a: "Then it becomes P1 and I page on-call straight away. I'm watching the protection path for errors, light level drops and any new customer ticket." }],
+        },
+        {
+          id: "d3", minute: 3, title: "Hold callout until 07:00",
+          notes: ["Only the people needed are woken. Tonight, that's nobody."],
+          events: [
+            ["step", "d-hold", "running"],
+            ["card", "bridge", {
+              title: "Hold the callout until day shift?",
+              facts: [["Queue for", "Day-shift fibre team, 07:00"], ["Escalate if", "Protection errors or new customer tickets"], ["Woken now", "Nobody"]],
+              approval: { action: "Hold until morning", by: "lee" },
+            }],
+            ["log", "bridge", "ServiceNow", "Task queued for day shift with evidence attached"],
+            ["step", "d-hold", "done"],
+            ["tick", "decision"],
+            ["log", "commander", "Scorecard", "Alarm to callout decision: 3 min (today ~45 min, 2 people woken)"],
+          ],
+          asks: [],
+        },
+        {
+          id: "d4", minute: 400, title: "Day shift repairs and verifies",
+          notes: ["Morning: the crew gets the evidence pack; working path restored by 08:50."],
+          events: [
+            ["step", "d-day", "running"],
+            ["log", "restoration", "Vendor EMS", "Working path restored, switched back from protection"],
+            ["step", "d-day", "done"],
+            ["card", "commander", {
+              title: "Working path restored. Close INC0487801?",
+              facts: [["Restored", "08:50"], ["People woken overnight", "0"]],
+              approval: { action: "Close incident", by: "me" },
+            }],
+            ["tick", "restored"],
+          ],
+          asks: [],
+        },
+      ],
+    },
+  ],
+};
+
+</script>
+<script>
+/* Cut-to-Crew demo engine. Story data lives in scenarios.js. */
+(function () {
+  "use strict";
+  var D = window.C2C;
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+
+  function esc(v) {
+    return String(v == null ? "" : v)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+  function addMinutes(clock, minutes, seconds) {
+    var p = clock.split(":").map(Number);
+    var total = ((p[0] * 60 + p[1]) * 60 + minutes * 60 + (seconds || 0)) % 86400;
+    var h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    return seconds === undefined ? pad(h) + ":" + pad(m) : pad(h) + ":" + pad(m) + ":" + pad(s);
+  }
+  function dur(min) {
+    if (min < 60) return min + " min";
+    var h = Math.floor(min / 60), m = min % 60;
+    return m ? h + " h " + m + " min" : h + " h";
+  }
+  function sender(id) {
+    if (D.agents[id]) return { name: D.agents[id].name, short: D.agents[id].short, color: D.agents[id].color, agent: true, role: D.agents[id].epic };
+    if (D.people[id]) return { name: D.people[id].name, short: D.people[id].short, color: D.people[id].color, agent: false, role: D.people[id].role };
+    return { name: id, short: "?", color: "#666", agent: false, role: "" };
+  }
+  function scenario() { return D.scenarios.find(function (s) { return s.id === state.sid; }) || D.scenarios[0]; }
+
+  /* ---------------------------------------------------------------- timeline */
+  var cache = {};
+  function timeline(s) {
+    if (cache[s.id]) return cache[s.id];
+    var events = [], phaseStart = [], phaseEnd = [];
+    s.phases.forEach(function (p, pi) {
+      phaseStart.push(events.length);
+      p.events.forEach(function (ev, k) { events.push({ ev: ev, phase: pi, k: k }); });
+      phaseEnd.push(events.length);
+    });
+    var metricIdx = s.phases.findIndex(function (p) { return p.id === s.metricPhase; });
+    cache[s.id] = { events: events, phaseStart: phaseStart, phaseEnd: phaseEnd, metricIdx: metricIdx };
+    return cache[s.id];
+  }
+  function isGate(item) { return item && item.ev[0] === "card" && item.ev[2].approval; }
+
+  /* ---------------------------------------------------------------- state */
+  var state = {
+    sid: "A", cursor: 0, playing: false, mode: "play", speed: 1,
+    legacy: false, notes: true, view: "run",
+    approvals: {}, asks: [], chatOverride: null, rendered: -1,
+  };
+
+  function blockedGate() {
+    var tl = timeline(scenario());
+    var last = state.cursor - 1;
+    if (last >= 0 && isGate(tl.events[last]) && !state.approvals[last]) return last;
+    return -1;
+  }
+
+  function derive() {
+    var s = scenario(), tl = timeline(s);
+    var st = {
+      chats: { commander: { title: "Cut Commander", msgs: [], created: true }, incident: { title: "", msgs: [], created: false } },
+      active: "commander", cards: {}, logs: [], ticks: {}, map: {}, phase: 0, minute: 0, started: state.cursor > 0,
+      runningAgent: null, lastSystem: null,
+    };
+    var incidentTitle = { A: "INC0487211 · Fibre cut NK–YM-01", B: "INC0487590 · Fibre cut PB-KW-03", C: "INC0487712 · Fibre cut NK–WD-04", D: "INC0487801 · WD-SC-02" };
+    st.chats.incident.title = incidentTitle[s.id] || "Incident";
+    var asksAt = function (i) { return state.asks.filter(function (a) { return a.cursor === i && a.sid === s.id; }); };
+    for (var i = 0; i < state.cursor && i < tl.events.length; i++) {
+      var item = tl.events[i], ev = item.ev, p = s.phases[item.phase];
+      st.phase = item.phase; st.minute = p.minute;
+      var time = addMinutes(s.startClock, p.minute);
+      var type = ev[0];
+      if (type === "open") {
+        st.active = ev[1];
+        if (ev[1] === "incident") st.chats.incident.created = true;
+      } else if (type === "system") {
+        st.chats[st.active].msgs.push({ kind: "system", text: ev[1], idx: i, time: time });
+      } else if (type === "chat") {
+        st.chats[st.active].msgs.push({ kind: "chat", from: ev[1], text: ev[2], file: ev[3] && ev[3].file, idx: i, time: time });
+      } else if (type === "card") {
+        st.chats[st.active].msgs.push({ kind: "card", from: ev[1], card: ev[2], idx: i, time: time, approved: state.approvals[i] });
+      } else if (type === "step") {
+        st.cards[ev[1]] = ev[2];
+        var card = s.cards.find(function (c) { return c.id === ev[1]; });
+        if (ev[2] === "running" && card) st.runningAgent = card.agent;
+        if (ev[2] === "done" && card && st.runningAgent === card.agent) st.runningAgent = null;
+      } else if (type === "log") {
+        st.logs.push({ agent: ev[1], system: ev[2], text: ev[3], idx: i, time: addMinutes(s.startClock, p.minute, 3 + item.k * 4) });
+        st.lastSystem = ev[2];
+      } else if (type === "tick") {
+        st.ticks[ev[1]] = true;
+      } else if (type === "map") {
+        Object.keys(ev[1]).forEach(function (k) {
+          if (k === "pins") st.map.pins = (st.map.pins || []).concat(ev[1].pins);
+          else st.map[k] = ev[1][k];
+        });
+      }
+      asksAt(i + 1).forEach(function (a) {
+        st.chats[st.active].msgs.push({ kind: "chat", from: "me", text: a.q, idx: i + 0.1, time: time, asked: true });
+        st.chats[st.active].msgs.push({ kind: "chat", from: a.from, text: a.a, idx: i + 0.2, time: time, asked: true });
+      });
+    }
+    if (state.chatOverride && st.chats[state.chatOverride] && st.chats[state.chatOverride].created) st.active = state.chatOverride;
+    st.done = state.cursor >= tl.events.length && blockedGate() < 0;
+    st.metricReached = tl.metricIdx >= 0 && state.cursor >= tl.phaseEnd[tl.metricIdx] && !(blockedGate() >= tl.phaseStart[tl.metricIdx] && blockedGate() < tl.phaseEnd[tl.metricIdx]);
+    return st;
+  }
+
+  /* ---------------------------------------------------------------- playback */
+  var timer = null;
+  function delayFor(item) {
+    var t = item.ev[0];
+    var base = { log: 650, step: 420, chat: 1300, card: 1500, open: 700, system: 650, tick: 260, map: 380 }[t] || 500;
+    return base / state.speed;
+  }
+  function stopPlay() { state.playing = false; clearTimeout(timer); timer = null; }
+  function schedule() {
+    clearTimeout(timer);
+    if (!state.playing) return;
+    var tl = timeline(scenario());
+    if (blockedGate() >= 0 || state.cursor >= tl.events.length) { stopPlay(); render(); return; }
+    if (state.mode === "phase" && state.cursor > 0 && state.cursor === state.stopAt) { stopPlay(); render(); return; }
+    var next = tl.events[state.cursor];
+    render(next);
+    timer = setTimeout(function () {
+      state.cursor += 1;
+      state.chatOverride = null;
+      render();
+      schedule();
+    }, delayFor(next));
+  }
+  function play(mode) {
+    var tl = timeline(scenario());
+    if (state.cursor >= tl.events.length && blockedGate() < 0) return;
+    state.mode = mode || "play";
+    if (state.mode === "phase") {
+      var cur = state.cursor < tl.events.length ? tl.events[state.cursor].phase : tl.phaseEnd.length - 1;
+      state.stopAt = tl.phaseEnd[cur];
+    }
+    state.playing = true;
+    schedule();
+  }
+  function approve(idx) {
+    if (idx < 0) return;
+    var s = scenario(), tl = timeline(s), item = tl.events[idx];
+    state.approvals[idx] = addMinutes(s.startClock, s.phases[item.phase].minute);
+    announce(item.ev[2].approval.action + ": approved");
+    var phaseOver = state.cursor >= tl.phaseEnd[item.phase];
+    if (state.cursor >= tl.events.length || (phaseOver && state.mode !== "play")) { render(); return; }
+    if (state.mode === "phase") { state.playing = true; schedule(); }
+    else play("play");
+  }
+  function next() {
+    var g = blockedGate();
+    if (g >= 0) { approve(g); return; }
+    if (state.playing) { // finish the current phase instantly
+      stopPlay();
+      var tl = timeline(scenario());
+      var cur = state.cursor < tl.events.length ? tl.events[state.cursor].phase : tl.phaseEnd.length - 1;
+      while (state.cursor < tl.phaseEnd[cur]) {
+        state.cursor += 1;
+        if (blockedGate() >= 0) break;
+      }
+      render();
+      return;
+    }
+    play("phase");
+  }
+  function back() {
+    stopPlay();
+    if (state.cursor === 0) return;
+    var tl = timeline(scenario());
+    var cur = tl.events[Math.min(state.cursor, tl.events.length) - 1].phase;
+    jumpTo(tl.phaseStart[cur], true);
+  }
+  function jumpTo(cursor, approveAll) {
+    stopPlay();
+    var tl = timeline(scenario());
+    var approvals = {};
+    for (var i = 0; i < cursor; i++) {
+      if (isGate(tl.events[i]) && (approveAll || i < cursor - 1)) {
+        approvals[i] = state.approvals[i] || addMinutes(scenario().startClock, scenario().phases[tl.events[i].phase].minute);
+      }
+    }
+    state.approvals = approvals;
+    state.cursor = cursor;
+    state.asks = state.asks.filter(function (a) { return a.cursor <= cursor; });
+    state.chatOverride = null;
+    state.rendered = cursor;
+    render();
+  }
+  function jumpToPhase(pi) {
+    var tl = timeline(scenario());
+    // run every event of earlier phases, approving their gates
+    jumpTo(tl.phaseStart[pi], true);
+    play("phase");
+  }
+  function reset() {
+    stopPlay();
+    state.cursor = 0; state.approvals = {}; state.asks = []; state.chatOverride = null; state.rendered = -1;
+    $("#summary").hidden = true;
+    render();
+  }
+  function selectScenario(id) {
+    state.sid = id;
+    reset();
+    announce("Scenario " + scenario().name);
+  }
+
+  /* ---------------------------------------------------------------- map */
+  function closures(route) {
+    var out = [], i = 0;
+    for (var km = route.closures.every; km < route.lengthKm - 0.2; km += route.closures.every) {
+      out.push({ id: "SC-" + (route.closures.first + i), km: Math.round(km * 100) / 100 });
+      i += 1;
+    }
+    return out;
+  }
+  function mapSvg(s, m) {
+    var r = s.route, W = 1000, H = 262, X0 = 122, X1 = 878, Y = 124;
+    var dec = m.cutKm !== undefined ? Math.max(1, (String(m.cutKm).split(".")[1] || "").length) : 1;
+    var x = function (km) { return X0 + (km / r.lengthKm) * (X1 - X0); };
+    var o = [];
+    o.push('<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-labelledby="map-t map-d" class="map">');
+    var desc = r.lengthKm + " km route from " + r.from + " to " + r.to + "." +
+      (m.segment ? " Alarm cluster km " + m.segment[0] + " to " + m.segment[1] + "." : "") +
+      (m.cutKm !== undefined ? " Predicted break km " + m.cutKm + "." : "") +
+      (m.crew ? " Crew " + m.crew + "." : "");
+    o.push('<title id="map-t">Route ' + esc(r.name) + '</title><desc id="map-d">' + esc(desc) + "</desc>");
+    if (r.zones && r.zoneBreaksKm) {
+      var b = [0].concat(r.zoneBreaksKm, [r.lengthKm]);
+      r.zoneBreaksKm.forEach(function (km) {
+        o.push('<line x1="' + x(km) + '" x2="' + x(km) + '" y1="18" y2="' + (H - 6) + '" class="m-zone" />');
+      });
+      r.zones.forEach(function (z, i) {
+        var hold = m.cutKm !== undefined && m.cutKm >= b[i] && m.cutKm < b[i + 1];
+        if (hold) o.push('<rect x="' + x(b[i]) + '" y="18" width="' + (x(b[i + 1]) - x(b[i])) + '" height="' + (H - 24) + '" class="m-zone-hold" />');
+        o.push('<text x="' + (x(b[i]) + x(b[i + 1])) / 2 + '" y="36" text-anchor="middle" class="' + (hold ? "m-zone-t hold" : "m-zone-t") + '">' + esc(z) + (hold ? " · owns the repair" : "") + "</text>");
+      });
+    }
+    if (r.protectedPath) {
+      o.push('<path d="M ' + X0 + " " + Y + " C " + (X0 + 120) + " 40, " + (X1 - 120) + " 40, " + X1 + " " + Y + '" class="' + (m.protectionActive ? "m-prot on" : "m-prot") + '" />');
+      o.push('<text x="' + W / 2 + '" y="52" text-anchor="middle" class="m-prot-t">' + (m.protectionActive ? "Protection path carrying traffic" : "Protection path") + "</text>");
+    }
+    o.push('<line x1="' + X0 + '" x2="' + X1 + '" y1="' + Y + '" y2="' + Y + '" class="m-cable" />');
+    if (m.segment) {
+      if (m.cutKm === undefined || r.protectedPath) o.push('<text x="' + (x(m.segment[0]) + x(m.segment[1])) / 2 + '" y="' + (Y - 22) + '" text-anchor="middle" class="m-seg-t">' + (r.protectedPath ? "Working path down" : "Alarm cluster") + "</text>");
+      o.push('<rect x="' + x(m.segment[0]) + '" y="' + (Y - 14) + '" width="' + (x(m.segment[1]) - x(m.segment[0])) + '" height="28" rx="6" class="m-seg" />');
+    }
+    closures(r).forEach(function (c, i) {
+      o.push('<line x1="' + x(c.km) + '" x2="' + x(c.km) + '" y1="' + (Y - 7) + '" y2="' + (Y + 7) + '" class="m-sc" />');
+      var nearCut = m.cutKm !== undefined && Math.abs(x(c.km) - x(m.cutKm)) < 30;
+      if (i % 2 === 0 && x(c.km) > X0 + 40 && x(c.km) < X1 - 40 && !nearCut) o.push('<text x="' + x(c.km) + '" y="' + (Y + 30) + '" text-anchor="middle" class="m-sc-t">' + c.id + "</text>");
+    });
+    (m.pins || []).forEach(function (p) {
+      o.push('<g class="m-pin"><circle cx="' + x(p.km) + '" cy="' + (Y + 46) + '" r="7" /><line x1="' + x(p.km) + '" x2="' + x(p.km) + '" y1="' + (Y + 8) + '" y2="' + (Y + 40) + '" />');
+      o.push('<text x="' + (x(p.km) + 12) + '" y="' + (Y + 52) + '">' + esc(p.label) + "</text></g>");
+    });
+    if (m.rawKm !== undefined && m.cutKm !== undefined && Math.abs(m.rawKm - m.cutKm) > 0.001) {
+      o.push('<path d="M ' + x(m.rawKm) + " " + (Y + 66) + ' l -8 14 h 16 z" class="m-raw" />');
+      o.push('<text x="' + (x(m.rawKm) - 14) + '" y="' + (Y + 80) + '" text-anchor="end" class="m-raw-t">OTDR read ' + m.rawKm.toFixed(dec) + " km</text>");
+    }
+    if (m.cutKm !== undefined) {
+      if (m.bandM) {
+        var x1 = x(m.cutKm - m.bandM / 1000), x2 = x(m.cutKm + m.bandM / 1000);
+        o.push('<rect x="' + x1 + '" y="' + (Y - 30) + '" width="' + Math.max(4, x2 - x1) + '" height="60" rx="4" class="m-band" />');
+      }
+      var cx = x(m.cutKm);
+      o.push('<path d="M ' + (cx - 9) + " " + (Y - 9) + " L " + (cx + 9) + " " + (Y + 9) + " M " + (cx + 9) + " " + (Y - 9) + " L " + (cx - 9) + " " + (Y + 9) + '" class="m-cut" />');
+      o.push('<text x="' + cx + '" y="' + (Y - 40) + '" text-anchor="middle" class="m-cut-t">Break km ' + m.cutKm.toFixed(dec) + (m.bandM ? " ±" + m.bandM + " m" : "") + "</text>");
+    }
+    [["from", X0 - 38], ["to", X1 + 38]].forEach(function (e) {
+      o.push('<rect x="' + (e[1] - 32) + '" y="' + (Y - 18) + '" width="64" height="36" rx="6" class="m-he" />');
+      o.push('<text x="' + e[1] + '" y="' + (Y + 5) + '" text-anchor="middle" class="m-he-t">HE</text>');
+      o.push('<text x="' + e[1] + '" y="' + (Y + 42) + '" text-anchor="middle" class="m-he-n">' + esc(r[e[0]]) + "</text>");
+    });
+    if (m.tech) {
+      var atTo = m.techAt === "to", tx = atTo ? X1 + 38 : X0 - 38;
+      var tl = m.tech === "paged" ? "Tech paged" : m.tech === "enroute" ? "Tech en route" : "Tech on site";
+      o.push('<circle cx="' + tx + '" cy="' + (Y - 46) + '" r="11" class="m-tech" /><text x="' + tx + '" y="' + (Y - 42) + '" text-anchor="middle" class="m-tech-i">T</text>');
+      o.push('<text x="' + (atTo ? tx - 18 : tx + 18) + '" y="' + (Y - 42) + '" text-anchor="' + (atTo ? "end" : "start") + '" class="m-tech-t">' + tl + "</text>");
+    }
+    var crewKm = m.crew === "dispatched" && m.cutKm !== undefined ? m.cutKm : m.crew === "staged" ? (m.segment ? Math.max(0.6, m.segment[0] + (m.segment[1] - m.segment[0]) * 0.35) : r.lengthKm / 3) : undefined;
+    if (crewKm !== undefined) {
+      o.push('<rect x="' + (x(crewKm) - 16) + '" y="' + (Y + 100) + '" width="32" height="22" rx="4" class="m-crew" /><text x="' + x(crewKm) + '" y="' + (Y + 116) + '" text-anchor="middle" class="m-crew-i">C</text>');
+      var right = x(crewKm) < W - 260;
+      o.push('<text x="' + (right ? x(crewKm) + 24 : x(crewKm) - 24) + '" y="' + (Y + 117) + '" text-anchor="' + (right ? "start" : "end") + '" class="m-crew-t">' + esc(m.crewLabel ? m.crewLabel + (m.crew === "dispatched" ? " dispatched" : "") : m.crew === "dispatched" ? "Fibre crew dispatched" : "Fibre crew pre-staged") + "</text>");
+    }
+    o.push("</svg>");
+    return o.join("");
+  }
+
+  /* ---------------------------------------------------------------- render: Teams */
+  function avatar(id, size) {
+    var p = sender(id);
+    return '<span class="av' + (p.agent ? " av-agent" : "") + (size ? " av-" + size : "") + '" style="--c:' + p.color + '" aria-hidden="true">' + esc(p.short) + "</span>";
+  }
+  function cardHtml(m, gateIdx) {
+    var c = m.card, p = sender(m.from), out = [];
+    out.push('<div class="ac' + (c.guardrail ? " ac-guard" : "") + (c.approval ? " ac-gate" : "") + '">');
+    out.push('<div class="ac-top"><span class="ac-app">' + esc(p.name) + "</span>" + (c.guardrail ? '<span class="ac-badge">Guardrail</span>' : "") + "</div>");
+    out.push('<p class="ac-title">' + esc(c.title) + "</p>");
+    if (c.text) out.push('<p class="ac-text">' + esc(c.text) + "</p>");
+    if (c.facts) {
+      out.push('<dl class="ac-facts">');
+      c.facts.forEach(function (f) { out.push("<dt>" + esc(f[0]) + "</dt><dd>" + esc(f[1]) + "</dd>"); });
+      out.push("</dl>");
+    }
+    if (c.list) {
+      out.push('<table class="ac-list"><thead><tr>');
+      c.list.head.forEach(function (h) { out.push('<th scope="col">' + esc(h) + "</th>"); });
+      out.push("</tr></thead><tbody>");
+      c.list.rows.forEach(function (r) { out.push("<tr>" + r.map(function (v) { return "<td>" + esc(v) + "</td>"; }).join("") + "</tr>"); });
+      out.push("</tbody></table>");
+    }
+    if (c.callout) out.push('<p class="ac-callout">' + esc(c.callout) + "</p>");
+    if (c.approval) {
+      var by = D.people[c.approval.by] || D.people.me;
+      if (m.approved) {
+        out.push('<p class="ac-ok"><span aria-hidden="true">✓</span> ' + esc(c.approval.action) + " · " + esc(by.name) + " · " + esc(m.approved) + "</p>");
+      } else if (gateIdx === m.idx) {
+        var mine = c.approval.by === "me";
+        out.push('<div class="ac-actions">');
+        if (!mine) out.push('<p class="ac-wait">Waiting on ' + esc(by.name) + ", " + esc(by.role) + "</p>");
+        out.push('<button type="button" class="btn btn-primary" data-approve="' + m.idx + '">' + esc(c.approval.action) + (mine ? "" : " (as " + esc(by.name.split(" ")[0]) + ")") + '</button><button type="button" class="btn btn-ghost" disabled>Change</button>');
+        out.push("</div>");
+      }
+    }
+    out.push("</div>");
+    return out.join("");
+  }
+  function renderTeams(st, nextItem) {
+    var s = scenario(), conv = st.chats[st.active], gate = blockedGate();
+    var me = D.people.me;
+    // chat list
+    var items = [];
+    var listEntry = function (id, title, preview, active, extra) {
+      return '<li><button type="button" class="t-item' + (active ? " on" : "") + '" data-chat="' + id + '" title="' + esc(title) + '" aria-label="' + esc(title) + '"' + (active ? ' aria-current="true"' : "") + '>' + extra + '<span class="t-item-b"><span class="t-item-n">' + esc(title) + '</span><span class="t-item-p">' + esc(preview) + "</span></span></button></li>";
+    };
+    var lastText = function (c) {
+      var m = c.msgs[c.msgs.length - 1];
+      if (!m) return "No messages yet";
+      return m.kind === "card" ? m.card.title : m.text;
+    };
+    if (st.chats.incident.created) items.push(listEntry("incident", st.chats.incident.title, lastText(st.chats.incident), st.active === "incident", '<span class="av av-group" aria-hidden="true">#</span>'));
+    items.push(listEntry("commander", "Cut Commander", lastText(st.chats.commander), st.active === "commander", avatar("commander")));
+    items.push('<li><span class="t-item ghost">' + '<span class="av" style="--c:#8B8B8B" aria-hidden="true">TN</span><span class="t-item-b"><span class="t-item-n">Transport NOC – Night</span><span class="t-item-p">Shift handover notes</span></span></span></li>');
+    items.push('<li><span class="t-item ghost">' + '<span class="av" style="--c:#8B8B8B" aria-hidden="true">MR</span><span class="t-item-b"><span class="t-item-n">MIM rota</span><span class="t-item-p">December on-call</span></span></span></li>');
+    $("#t-list").innerHTML = items.join("");
+
+    // header
+    var members = st.active === "incident"
+      ? conv.msgs.filter(function (m) { return m.from && D.people[m.from]; }).map(function (m) { return m.from; })
+      : [];
+    var uniq = members.filter(function (v, i, a) { return a.indexOf(v) === i && v !== "me"; }).slice(0, 5);
+    $("#t-head").innerHTML =
+      (st.active === "incident" ? '<span class="av av-group" aria-hidden="true">#</span>' : avatar("commander")) +
+      '<div class="t-head-b"><p class="t-head-n">' + esc(conv.title) + "</p><p class=\"t-head-s\">" +
+      (st.active === "incident" ? "Group chat created by Cut Commander" : "Agent · Rogers NOC") + "</p></div>" +
+      '<div class="t-head-m">' + uniq.map(function (u) { return avatar(u, "sm"); }).join("") + "</div>";
+
+    // messages
+    var o = [];
+    if (!conv.msgs.length) {
+      o.push('<div class="t-empty"><p class="t-empty-h">Quiet shift so far</p><p>Press <kbd>Space</kbd> to play or <kbd>→</kbd> for the next step.</p></div>');
+    }
+    conv.msgs.forEach(function (m) {
+      var fresh = m.idx >= state.rendered ? " fresh" : "";
+      if (m.kind === "system") { o.push('<p class="t-sys' + fresh + '">' + esc(m.text) + "</p>"); return; }
+      var p = sender(m.from), mine = m.from === "me";
+      o.push('<div class="t-msg' + (mine ? " mine" : "") + fresh + '">');
+      if (!mine) o.push(avatar(m.from));
+      o.push('<div class="t-msg-b"><p class="t-meta"><span class="t-name">' + esc(mine ? me.name : p.name) + "</span>" + (p.agent ? '<span class="t-tag">Agent</span>' : "") + '<span class="t-time">' + esc(m.time) + "</span></p>");
+      if (m.kind === "card") o.push(cardHtml(m, gate));
+      else {
+        o.push('<div class="t-bubble">' + esc(m.text) + "</div>");
+        if (m.file) o.push('<div class="t-file"><span class="t-file-i" aria-hidden="true">PDF</span><span>' + esc(m.file) + "</span></div>");
+      }
+      o.push("</div></div>");
+    });
+    if (state.playing && nextItem && (nextItem.ev[0] === "chat" || nextItem.ev[0] === "card")) {
+      o.push('<p class="t-typing"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>' + esc(sender(nextItem.ev[1]).name) + " is typing…</p>");
+    }
+    var box = $("#t-msgs");
+    box.innerHTML = o.join("");
+    box.scrollTop = box.scrollHeight;
+
+    // asks
+    var tl = timeline(s);
+    var phaseIdx = state.cursor > 0 ? tl.events[Math.min(state.cursor, tl.events.length) - 1].phase : -1;
+    var asks = phaseIdx >= 0 && !state.playing ? (s.phases[phaseIdx].asks || []).filter(function (a) {
+      return !state.asks.some(function (x) { return x.sid === s.id && x.q === a.q; });
+    }) : [];
+    $("#t-asks").innerHTML = asks.length
+      ? '<span class="t-asks-l">Ask an agent</span>' + asks.map(function (a, i) { return '<button type="button" class="chip" data-ask="' + i + '">' + esc(a.q) + "</button>"; }).join("")
+      : "";
+    $("#t-asks").dataset.phase = phaseIdx;
+  }
+
+  /* ---------------------------------------------------------------- render: right side */
+  function renderClock(st) {
+    var s = scenario(), tl = timeline(s);
+    var today = s.legacy.reduce(function (a, b) { return a + b.minutes; }, 0);
+    var agentMin = s.phases[tl.metricIdx].minute;
+    var cum = 0, active = null;
+    s.legacy.forEach(function (l) { if (st.minute >= cum && st.minute < cum + l.minutes && !active) active = l; cum += l.minutes; });
+    $("#clock").innerHTML =
+      '<p class="k-l">Incident clock</p><p class="k-big">' + addMinutes(s.startClock, st.started ? st.minute : 0) + "</p>" +
+      '<p class="k-s">+' + dur(st.started ? st.minute : 0) + " since first alarm</p>" +
+      '<p class="k-l k-gap">Today, at this minute</p><p class="k-today">' + esc(!st.started ? "Alarms arriving" : active ? active.label : "Today's steps would be done") + "</p>" +
+      '<p class="k-l k-gap">' + esc(s.metricLabel) + '</p><div class="k-vs"><span><small>Today</small><b>' + dur(today) + '</b></span><span class="k-new"><small>Cut-to-Crew</small><b>' + (st.metricReached ? dur(agentMin) : "running") + "</b></span></div>";
+  }
+  function renderEssentials(st) {
+    var s = scenario();
+    $("#essentials").innerHTML = '<span class="es-l">Incident essentials</span>' + s.essentials.map(function (e) {
+      return '<span class="es' + (st.ticks[e] ? " on" : "") + '"><span aria-hidden="true">' + (st.ticks[e] ? "✓" : "○") + "</span> " + esc(D.essentials[e]) + (st.ticks[e] ? '<span class="sr">, done</span>' : "") + "</span>";
+    }).join("");
+  }
+  function renderBoard(st) {
+    var s = scenario(), o = [];
+    if (state.legacy) { renderLegacy(st); return; }
+    D.lanes.forEach(function (lane) {
+      var cards = s.cards.filter(function (c) { return c.lane === lane.id; });
+      o.push('<section class="lane" aria-label="' + esc(lane.label) + '"><header class="lane-h"><span>' + esc(lane.label) + "</span><small>" + esc(lane.sub) + "</small></header>");
+      cards.forEach(function (c) {
+        var status = st.cards[c.id] || "pending", a = D.agents[c.agent];
+        o.push('<article class="sc ' + status + '">');
+        o.push('<div class="sc-h"><span class="sc-s" aria-hidden="true">' + (status === "done" ? "✓" : status === "running" ? '<i class="spin"></i>' : "") + "</span><p class=\"sc-t\">" + esc(c.label) + '<span class="sr"> (' + status + ")</span></p></div>");
+        o.push('<p class="sc-a"><span class="av av-xs' + (a.system ? "" : " av-agent") + '" style="--c:' + a.color + '" aria-hidden="true">' + esc(a.short) + "</span>" + esc(a.name) + "</p>");
+        o.push('<p class="sc-sys">' + c.systems.map(function (x) { return '<span class="' + (status === "running" && st.lastSystem === x ? "hot" : "") + '">' + esc(x) + "</span>"; }).join("") + "</p>");
+        o.push('<p class="sc-today"><span>Today:</span> ' + esc(c.today) + "</p>");
+        o.push("</article>");
+      });
+      o.push("</section>");
+    });
+    $("#board").className = "board";
+    $("#board").innerHTML = o.join("");
+  }
+  function renderLegacy(st) {
+    var s = scenario(), total = s.legacy.reduce(function (a, b) { return a + b.minutes; }, 0), cum = 0, o = [];
+    var minute = st.started ? st.minute : 0;
+    o.push('<div class="lg-head"><p><b>Today\'s process</b> · ' + s.legacy.length + " manual steps · " + dur(total) + " to " + esc(s.metricLabel.toLowerCase().replace(/^alarm to /, "")) + '</p><p class="lg-sub">Press <kbd>L</kbd> to return to the agentic view</p></div>');
+    o.push('<ol class="lg-flow">');
+    s.legacy.forEach(function (l, i) {
+      var start = cum; cum += l.minutes;
+      var state2 = minute >= cum ? "past" : minute >= start ? "now" : "";
+      o.push('<li class="sticky ' + state2 + '"><p class="st-n">' + (i + 1) + ". " + esc(l.label) + '</p><p class="st-w">' + esc(l.who) + " · " + l.minutes + ' min</p><p class="st-p">' + esc(l.pain) + "</p></li>");
+    });
+    o.push("</ol>");
+    var pct = Math.min(100, (minute / total) * 100);
+    o.push('<div class="lg-bar" role="img" aria-label="Today the process is ' + Math.round(pct) + ' percent through at this minute"><span style="width:' + pct + '%"></span></div>');
+    o.push('<p class="lg-foot">Hand-offs between teams: ' + (s.legacy.length - 1) + " · Every step waits on the one before it.</p>");
+    $("#board").className = "board legacy";
+    $("#board").innerHTML = o.join("");
+  }
+  function renderLog(st) {
+    var o = st.logs.map(function (l) {
+      var a = D.agents[l.agent];
+      return '<li class="' + (l.idx >= state.rendered ? "fresh" : "") + '"><span class="lg-t">' + l.time + '</span> <span class="lg-a" style="--c:' + a.color + '">' + esc(a.name) + '</span> <span class="lg-s">→ ' + esc(l.system) + "</span> " + esc(l.text) + "</li>";
+    });
+    if (!o.length) o.push('<li class="lg-idle">Agents idle. Waiting for alarms…</li>');
+    var box = $("#log");
+    box.innerHTML = o.join("");
+    box.scrollTop = box.scrollHeight;
+  }
+  function renderNotes(st) {
+    var s = scenario(), tl = timeline(s);
+    var pi = state.cursor > 0 ? tl.events[Math.min(state.cursor, tl.events.length) - 1].phase : 0;
+    var p = s.phases[pi];
+    $("#notes").hidden = !state.notes;
+    $("#notes").innerHTML = '<p class="nt-h">Presenter notes · ' + esc(state.cursor > 0 ? p.title : "Before you start") + "</p><ul>" +
+      (state.cursor > 0 ? p.notes : ["Set the scene: " + s.setup, "Left: the NOC engineer in Teams. Right: the agents and Rogers systems doing the work.", "Press Space to play. The run pauses at every approval."]).map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>";
+  }
+  function renderTop(st) {
+    var s = scenario(), tl = timeline(s);
+    $$("[data-sid]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.sid === state.sid)); });
+    $("#setup").textContent = s.setup;
+    var cur = state.cursor > 0 ? tl.events[Math.min(state.cursor, tl.events.length) - 1].phase : -1;
+    $("#phases").innerHTML = s.phases.map(function (p, i) {
+      var done = state.cursor >= tl.phaseEnd[i] && !(blockedGate() >= tl.phaseStart[i] && blockedGate() < tl.phaseEnd[i]);
+      return '<li><button type="button" class="ph' + (i === cur ? " cur" : "") + (done ? " done" : "") + '" data-phase="' + i + '" title="' + esc(addMinutes(s.startClock, p.minute) + " · " + p.title) + '"><span class="sr">Jump to step ' + (i + 1) + ": " + esc(p.title) + "</span></button></li>";
+    }).join("");
+    var gate = blockedGate();
+    $("#btn-play").innerHTML = state.playing ? "❚❚ <span>Pause</span>" : "▶ <span>Play</span>";
+    $("#btn-play").setAttribute("aria-label", state.playing ? "Pause" : "Play");
+    $("#btn-next").innerHTML = gate >= 0 ? "✓ <span>Approve</span>" : "⏭ <span>Next</span>";
+    $("#btn-next").setAttribute("aria-label", gate >= 0 ? "Approve" : "Next step");
+    $("#btn-next").classList.toggle("btn-primary", gate >= 0);
+    $("#btn-legacy").setAttribute("aria-pressed", String(state.legacy));
+    $("#btn-notes").setAttribute("aria-pressed", String(state.notes));
+    $$("[data-speed]").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.speed) === state.speed)); });
+    var status = $("#runstate");
+    status.textContent = gate >= 0 ? "Waiting for approval" : st.done ? "Run complete" : state.playing ? "Agents working" : state.cursor === 0 ? "Ready" : "Paused";
+    status.className = "runstate " + (gate >= 0 ? "wait" : st.done ? "done" : state.playing ? "go" : "");
+  }
+  function renderSummary(st) {
+    var s = scenario(), el = $("#summary");
+    if (!st.done || state.summaryShown === s.id + state.cursor) return;
+    state.summaryShown = s.id + state.cursor;
+    var nextS = D.scenarios[(D.scenarios.indexOf(s) + 1) % D.scenarios.length];
+    $("#summary-body").innerHTML =
+      '<p class="sm-k">Scenario ' + esc(s.short) + " complete</p><h2 id=\"summary-h\">" + esc(s.name) + "</h2>" +
+      '<div class="sm-grid">' + s.summary.map(function (k) { return '<div class="kpi"><p class="kpi-l">' + esc(k[0]) + '</p><p class="kpi-v">' + esc(k[1]) + '</p><p class="kpi-s">' + esc(k[2]) + "</p></div>"; }).join("") + "</div>" +
+      '<p class="sm-hood"><b>Under the hood:</b> Teams → Cut Commander → specialist agents (Copilot Studio and Azure AI Foundry) → connectors to IBM Concert, TAF, INSIS, Spatial GIS, ServiceNow, vendor EMS → human approval on every decision, full audit trail.</p>' +
+      '<div class="sm-actions"><button type="button" class="btn" data-goto="compare">Compare today vs agentic</button><button type="button" class="btn btn-primary" data-next-scn="' + nextS.id + '">Next: ' + esc(nextS.short) + '</button><button type="button" class="btn btn-ghost" data-close-summary>Close</button></div>';
+    el.hidden = false;
+    var btn = $("[data-next-scn]", el); if (btn) btn.focus();
+  }
+
+  function render(nextItem) {
+    var st = derive();
+    if (state.view === "run") {
+      renderTop(st);
+      renderTeams(st, nextItem);
+      renderClock(st);
+      $("#map").innerHTML = mapSvg(scenario(), st.map);
+      $("#map-cap").textContent = scenario().route.name + " · " + scenario().route.cable + " · " + scenario().route.lengthKm + " km";
+      renderEssentials(st);
+      renderBoard(st);
+      renderLog(st);
+      renderNotes(st);
+      renderSummary(st);
+    }
+    state.rendered = state.cursor;
+  }
+
+  /* ---------------------------------------------------------------- other views */
+  function renderCompare() {
+    var sid = state.compareSid || state.sid;
+    var s = D.scenarios.find(function (x) { return x.id === sid; });
+    var tl = timeline(s);
+    var today = s.legacy.reduce(function (a, b) { return a + b.minutes; }, 0), agent = s.phases[tl.metricIdx].minute;
+    var o = [];
+    o.push('<div class="cmp-tabs" role="group" aria-label="Scenario">' + D.scenarios.map(function (x) { return '<button type="button" class="seg" data-cmp="' + x.id + '" aria-pressed="' + (x.id === sid) + '">' + esc(x.short) + "</button>"; }).join("") + "</div>");
+    o.push('<div class="cmp-hero"><div><p class="k-l">' + esc(s.metricLabel) + '</p><p class="cmp-big"><span class="old">' + dur(today) + '</span> <span aria-hidden="true">→</span><span class="sr"> to </span> <span class="new">' + dur(agent) + '</span></p></div><div class="cmp-pct"><b>' + Math.round(((today - agent) / today) * 100) + '%</b><span>faster</span></div></div>');
+    // flows
+    var cum = 0;
+    o.push('<div class="cmp-flows"><section><h3>Today</h3><ol class="flow old">');
+    s.legacy.forEach(function (l) { cum += l.minutes; o.push('<li><span class="fl-m">' + dur(cum) + '</span><span class="fl-b"><b>' + esc(l.label) + "</b><small>" + esc(l.who) + " · " + esc(l.pain) + "</small></span></li>"); });
+    o.push('</ol></section><section><h3>With Cut-to-Crew</h3><ol class="flow new">');
+    s.phases.forEach(function (p) {
+      var gate = p.events.find(function (e) { return e[0] === "card" && e[2].approval; });
+      var ag = p.events.find(function (e) { return e[0] === "step"; });
+      var card = ag && s.cards.find(function (c) { return c.id === ag[1]; });
+      o.push('<li><span class="fl-m">' + dur(p.minute) + '</span><span class="fl-b"><b>' + esc(p.title) + "</b><small>" + esc(card ? D.agents[card.agent].name : "") + (gate ? " · approval: " + esc(gate[2].approval.action) : " · automatic") + "</small></span></li>");
+    });
+    o.push("</ol></section></div>");
+    // metrics
+    o.push('<h3 class="cmp-h">Old versus new</h3><table class="tbl"><thead><tr><th scope="col">Measure</th><th scope="col">Today</th><th scope="col">With Cut-to-Crew</th></tr></thead><tbody>');
+    s.metrics.forEach(function (m) { o.push('<tr><th scope="row">' + esc(m[0]) + '</th><td class="old">' + esc(m[1]) + '</td><td class="new">' + esc(m[2]) + "</td></tr>"); });
+    o.push("</tbody></table>");
+    // all-scenario chart
+    var max = Math.max.apply(null, D.scenarios.map(function (x) { return x.legacy.reduce(function (a, b) { return a + b.minutes; }, 0); }));
+    o.push('<h3 class="cmp-h">All scenarios: minutes to the key decision</h3><div class="bars">');
+    D.scenarios.forEach(function (x) {
+      var t = x.legacy.reduce(function (a, b) { return a + b.minutes; }, 0), n = x.phases[timeline(x).metricIdx].minute;
+      o.push('<div class="bar-row"><p class="bar-l">' + esc(x.short) + "<small>" + esc(x.metricLabel) + '</small></p><div class="bar-t"><span class="cbar old" style="width:' + (t / max) * 100 + '%"><i>Today ' + dur(t) + '</i></span><span class="cbar new" style="width:' + Math.max(1.5, (n / max) * 100) + '%"><i>Cut-to-Crew ' + dur(n) + "</i></span></div></div>");
+    });
+    o.push("</div>");
+    // SOW outcomes
+    o.push('<h3 class="cmp-h">Value outcomes in the draft SOW, and where the demo shows them</h3><table class="tbl"><thead><tr><th scope="col">Outcome</th><th scope="col">KPI</th><th scope="col">Scenarios</th></tr></thead><tbody>');
+    D.value.outcomes.forEach(function (v) { o.push('<tr><th scope="row">' + esc(v.outcome) + "</th><td>" + esc(v.kpi) + "</td><td>" + esc(v.where) + "</td></tr>"); });
+    o.push("</tbody></table>");
+    $("#view-compare .pg").innerHTML = o.join("");
+  }
+
+  function renderValue() {
+    var v = D.value, max = Math.max.apply(null, v.pools.map(function (p) { return p.amount; }));
+    var o = [];
+    o.push('<div class="val-hero"><div class="kpi big"><p class="kpi-l">Modelled gross annual value</p><p class="kpi-v">' + v.annual + '</p><p class="kpi-s">fibre-cut automated repair</p></div><div class="kpi big"><p class="kpi-l">Over three years</p><p class="kpi-v">up to ' + v.threeYear + '</p><p class="kpi-s">as value ramps</p></div><div class="kpi big"><p class="kpi-l">Largest single pool</p><p class="kpi-v">$2.7M</p><p class="kpi-s">autonomous dispatch, 47% of core value</p></div></div>');
+    o.push('<h3 class="cmp-h">Where the value comes from</h3><div class="pools">');
+    v.pools.forEach(function (p, i) {
+      o.push('<div class="pool"><p class="pool-l"><span class="pool-n">' + (i + 1) + "</span><span>" + esc(p.label) + (p.note ? "<small>" + esc(p.note) + "</small>" : "") + '</span></p><div class="pool-t"><span style="width:' + Math.max(2, (p.amount / max) * 100) + '%"></span></div><p class="pool-v">' + esc(p.display) + "</p></div>");
+    });
+    o.push('</div><p class="fine">Source: value model in the draft Forward Deployed Engineering SOW. Pools as stated there; they are modelled, not measured.</p>');
+    o.push('<h3 class="cmp-h">Operational impact: plug in Rogers\' numbers</h3><div class="calc">');
+    var sliders = [
+      ["cuts", "Fibre-cut incidents a year", 100, 3000, 50, 1500, ""],
+      ["mins", "Minutes saved to crew rolling, per cut", 10, 240, 1, 164, "Scenario A saves 164"],
+      ["hrs", "Engineer hours per incident today", 2, 30, 1, 10, ""],
+      ["share", "Share of that effort the agents take", 10, 70, 5, 35, "%"],
+      ["cust", "Customers affected per cut", 50, 5000, 50, 300, ""],
+    ];
+    o.push('<div class="calc-in">');
+    sliders.forEach(function (sl) {
+      o.push('<label class="sl"><span class="sl-l">' + esc(sl[1]) + '<output id="o-' + sl[0] + '"></output></span><input type="range" id="i-' + sl[0] + '" min="' + sl[2] + '" max="' + sl[3] + '" step="' + sl[4] + '" value="' + sl[5] + '"><small>' + esc(sl[6] === "%" ? "" : sl[6]) + "</small></label>");
+    });
+    o.push('</div><div class="calc-out" aria-live="polite"><div class="kpi"><p class="kpi-l">Outage hours to dispatch avoided</p><p class="kpi-v" id="c-out"></p><p class="kpi-s">a year, across all cuts</p></div><div class="kpi"><p class="kpi-l">Engineer hours returned</p><p class="kpi-v" id="c-eng"></p><p class="kpi-s">a year, from collation and coordination</p></div><div class="kpi"><p class="kpi-l">Customer outage-hours avoided</p><p class="kpi-v" id="c-cust"></p><p class="kpi-s">a year</p></div></div></div>');
+    o.push('<p class="fine">The sliders start at working assumptions for discussion. Replace them with Rogers\' baseline from the Sprint 0 data pack.</p>');
+    $("#view-value .pg").innerHTML = o.join("");
+    calc();
+  }
+  function calc() {
+    var g = function (id) { return Number($("#i-" + id).value); };
+    var fmt = function (n) { return Math.round(n).toLocaleString("en-CA"); };
+    $("#o-cuts").textContent = fmt(g("cuts"));
+    $("#o-mins").textContent = g("mins") + " min";
+    $("#o-hrs").textContent = g("hrs") + " h";
+    $("#o-share").textContent = g("share") + "%";
+    $("#o-cust").textContent = fmt(g("cust"));
+    $("#c-out").textContent = fmt((g("cuts") * g("mins")) / 60);
+    $("#c-eng").textContent = fmt(g("cuts") * g("hrs") * (g("share") / 100));
+    $("#c-cust").textContent = fmt((g("cuts") * g("cust") * g("mins")) / 60);
+  }
+
+  function renderArch() {
+    var A = D.agents, o = [];
+    var agentChip = function (id) { var a = A[id]; return '<span class="ach"><span class="av av-xs av-agent" style="--c:' + a.color + '" aria-hidden="true">' + a.short + "</span>" + esc(a.name) + "</span>"; };
+    o.push('<div class="arch">');
+    o.push('<div class="ly"><p class="ly-h">Where people work</p><div class="ly-b"><span class="box">Microsoft Teams: NOC, planners, field techs, MIM</span><span class="box">Outlook: stakeholder updates</span><span class="box">Teams mobile: field crews and on-call</span></div></div>');
+    o.push('<div class="ly accent"><p class="ly-h">Orchestration</p><div class="ly-b">' + agentChip("commander") + '<span class="box soft">Copilot Studio and Azure AI Foundry Agent Service · one incident record · human-in-the-loop approvals</span></div></div>');
+    o.push('<div class="ly"><p class="ly-h">Specialist agents by draft SOW epic</p><div class="epics">' +
+      '<div class="epic"><p class="epic-h">Epic 1 · Diagnostics and localisation</p>' + ["resolver", "investigator", "pinpoint"].map(agentChip).join("") + "</div>" +
+      '<div class="epic"><p class="epic-h">Epic 2 · Coordination and dispatch</p>' + ["bridge", "dispatch"].map(agentChip).join("") + "</div>" +
+      '<div class="epic"><p class="epic-h">Epic 3 · Impact and restoration</p>' + ["impact", "restoration"].map(agentChip).join("") + "</div></div></div>");
+    o.push('<div class="ly"><p class="ly-h">Tools and connectors</p><div class="ly-b"><span class="box">MCP tools and Power Platform connectors</span><span class="box">Azure Functions for OTDR parsing and route maths</span><span class="box">Read first; writes only after approval</span></div></div>');
+    o.push('<div class="ly sys"><p class="ly-h">Rogers systems (stay as they are)</p><div class="ly-b">' + ["Netcool / IBM Concert Operate: correlation and auto-ticketing stay here", "TAF runbooks", "ESAP", "INSIS", "Spatial GIS / Spatial Net", "ServiceNow: incident, on-call, dispatch", "Vendor EMS: Ciena, Nokia, Fujitsu", "IFS field service"].map(function (x) { return '<span class="box">' + esc(x) + "</span>"; }).join("") + "</div></div>");
+    o.push('<div class="ly gov"><p class="ly-h">Data, trust and resilience</p><div class="ly-b">' + ["Rogers' Azure data platform: Event Hubs, Databricks, Fabric", "Entra ID, Key Vault, Azure Monitor", "Every decision time-stamped and auditable", "Responsible AI assessment in Sprint 0", "Designed to stay up during a major outage"].map(function (x) { return '<span class="box">' + esc(x) + "</span>"; }).join("") + "</div></div>");
+    o.push("</div>");
+    o.push('<h3 class="cmp-h">Agent roster</h3><table class="tbl"><thead><tr><th scope="col">Agent</th><th scope="col">What it does</th><th scope="col">Epic</th></tr></thead><tbody>');
+    Object.keys(A).filter(function (k) { return !A[k].system; }).forEach(function (k) { o.push('<tr><th scope="row">' + agentChip(k) + "</th><td>" + esc(A[k].does) + "</td><td>" + esc(A[k].epic) + "</td></tr>"); });
+    o.push("</tbody></table>");
+    o.push('<h3 class="cmp-h">How it gets built</h3><ol class="steps"><li><b>Sprint 0.</b> Discovery, data access (GIS, Spatial, INSIS), baseline KPIs, Responsible AI assessment.</li><li><b>Two-week sprints.</b> One co-engineering team, shared backlog, Rogers product owner sets priority.</li><li><b>Sprint reviews.</b> Working software demoed to the NOC every sprint; Rogers engineers own each capability at sprint close.</li><li><b>Production-ready.</b> Built in Rogers\' Azure tenant and Teams, mapped to the KPIs on the Value tab.</li></ol>');
+    $("#view-arch .pg").innerHTML = o.join("");
+  }
+
+  function setView(v) {
+    stopPlay();
+    state.view = v;
+    $$("[data-view]").forEach(function (b) { b.setAttribute("aria-current", b.dataset.view === v ? "page" : "false"); });
+    $$(".view").forEach(function (el) { el.hidden = el.id !== "view-" + v; });
+    if (v === "compare") renderCompare();
+    if (v === "value") renderValue();
+    if (v === "arch") renderArch();
+    if (v === "run") render();
+    var main = $("#view-" + v);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (main) main.focus({ preventScroll: true });
+    if (history.replaceState) history.replaceState(null, "", v === "run" ? location.pathname : "#" + v);
+  }
+
+  /* ---------------------------------------------------------------- walkthrough */
+  var tour = [
+    { t: "What you are showing", l: "A fibre cut on the Rogers network, handled today versus with a team of AI agents.", b: "<p>A cable is cut at 17:32. Today the NOC links over a hundred tickets by hand, wakes a head-end tech, waits for an OTDR PDF and asks an after-hours planner to turn a distance into a street. Getting a crew rolling to the right spot takes <b>4 h 10 min</b>.</p><p>With Cut-to-Crew, agents do the collation and the maths in parallel inside Teams, and a person approves every decision that matters: crew rolling in <b>1 h 26 min, 66% faster</b>.</p><p class=\"muted\">The scope follows the draft FDE SOW: detection, diagnosis, coordination and restoration for fibre-cut incidents, on top of IBM Concert, TAF and ServiceNow.</p>" },
+    { t: "Read the screen", l: "Two halves. Point to them in this order the first time.", b: "<ol class=\"nl\"><li><b>Left: the NOC engineer in Teams.</b> Agents post findings as cards. The engineer approves, asks questions and sees the incident chat form.</li><li><b>Right, top: the route map and incident clock.</b> What today's process would be doing at the same minute.</li><li><b>Incident essentials.</b> The checklist ticks off as the incident is handled.</li><li><b>The board.</b> One lane per SOW activity. Each card shows the agent, the Rogers systems it touches, and the red <i>Today</i> pain it removes, struck through when done.</li><li><b>Agent trace.</b> Every call an agent makes to a Rogers system, time-stamped.</li></ol>" },
+    { t: "Run it", l: "Keyboard or buttons. The run always stops for a human.", b: "<ol class=\"nl\"><li><kbd>Space</kbd> plays and pauses. It stops by itself at every approval.</li><li><kbd>→</kbd> plays the next step, or approves when a card is waiting.</li><li><b>Approve in the Teams card</b> for the best effect. Say who approves it at Rogers, then click.</li><li><kbd>←</kbd> steps back. <kbd>R</kbd> restarts. The dots at the top jump to any step.</li><li>Speed 1× to 4× changes the pace, not the story.</li></ol>" },
+    { t: "Three moments to land", l: "Slow down on these in Scenario A.", b: "<ol class=\"nl\"><li><b>Step 3, the guardrail.</b> The agent finds a ticket raised 12 minutes before the storm on the same fibre. Today it gets missed. Here it becomes the first clue to the location.</li><li><b>Step 6, priority before the crew arrives.</b> The fibre usage report and splice order the crew waits 40 minutes for today.</li><li><b>Step 7, a distance becomes a place.</b> Use the <i>Ask an agent</i> chip: “Why 4.17 and not 4.20?”</li></ol>" },
+    { t: "Today versus agentic", l: "Prove it with the comparison.", b: "<ol class=\"nl\"><li><kbd>L</kbd> or <b>Show today</b> swaps the board for today's process: red sticky notes, hand-offs, and a bar that moves with the incident clock.</li><li>Each run ends with a <b>summary</b> of old versus new.</li><li>The <b>Today vs agentic</b> tab compares every scenario, metric by metric, and maps them to the SOW value outcomes.</li><li>The <b>Value</b> tab shows the modelled value and a calculator for Rogers' own numbers. <b>Architecture</b> shows what's under the hood.</li></ol>" },
+    { t: "Suggested 20-minute run", l: "Pick scenarios with the buttons top left.", b: "<table class=\"tbl\"><thead><tr><th scope=\"col\">Scenario</th><th scope=\"col\">Time</th><th scope=\"col\">The point to land</th></tr></thead><tbody><tr><th scope=\"row\">A · No remote OTDR</th><td>8 min</td><td>The hero run. Every stage, the guardrail, every approval.</td></tr><tr><th scope=\"row\">C · Three zones</th><td>4 min</td><td>Closer head-end, right regional crew first time.</td></tr><tr><th scope=\"row\">B · Zero-touch</th><td>2 min</td><td>With remote OTDR, the crew rolls in 6 minutes.</td></tr><tr><th scope=\"row\">D · Don't wake me</th><td>2 min</td><td>Loss of redundancy at 02:10. Nobody is woken.</td></tr><tr><th scope=\"row\">Tabs</th><td>4 min</td><td>Today vs agentic, Value, Architecture.</td></tr></tbody></table><p class=\"muted\">Close by asking which scenario Rogers wants proven first with their own data.</p>" },
+  ];
+  var tourPage = 0, tourReturn = null;
+  function openTour() {
+    stopPlay();
+    tourReturn = document.activeElement;
+    tourPage = 0;
+    renderTour();
+    $("#tour").hidden = false;
+    $("#tour-next").focus();
+  }
+  function closeTour() { $("#tour").hidden = true; if (tourReturn) tourReturn.focus(); }
+  function renderTour() {
+    var p = tour[tourPage];
+    $("#tour-k").textContent = "Executive walkthrough · " + (tourPage + 1) + " of " + tour.length;
+    $("#tour-h").textContent = p.t;
+    $("#tour-l").textContent = p.l;
+    $("#tour-b").innerHTML = p.b;
+    $("#tour-dots").innerHTML = tour.map(function (_, i) { return '<span class="' + (i <= tourPage ? "on" : "") + '"></span>'; }).join("");
+    $("#tour-back").disabled = tourPage === 0;
+    var last = tourPage === tour.length - 1;
+    $("#tour-next").textContent = last ? "▶ Start the demo" : "Next →";
+    $("#tour-live").textContent = p.t + ", page " + (tourPage + 1) + " of " + tour.length;
+  }
+  function startDemo() {
+    $("#tour").hidden = true;
+    setView("run");
+    state.notes = true;
+    selectScenario("A");
+    $("#work").focus();
+  }
+
+  /* ---------------------------------------------------------------- announce */
+  function announce(t) { var el = $("#live"); el.textContent = ""; setTimeout(function () { el.textContent = t; }, 30); }
+
+  /* ---------------------------------------------------------------- events */
+  function bind() {
+    $("#scenarios").innerHTML = D.scenarios.map(function (s) { return '<button type="button" class="seg" data-sid="' + s.id + '" aria-pressed="false">' + esc(s.short) + "</button>"; }).join("");
+    document.addEventListener("click", function (e) {
+      var t = e.target.closest("button, [data-chat]");
+      if (!t) return;
+      if (t.dataset.sid) selectScenario(t.dataset.sid);
+      else if (t.dataset.approve) approve(Number(t.dataset.approve));
+      else if (t.dataset.chat) { state.chatOverride = t.dataset.chat; render(); }
+      else if (t.dataset.phase) jumpToPhase(Number(t.dataset.phase));
+      else if (t.dataset.speed) { state.speed = Number(t.dataset.speed); render(); }
+      else if (t.dataset.view) setView(t.dataset.view);
+      else if (t.dataset.cmp) { state.compareSid = t.dataset.cmp; renderCompare(); }
+      else if (t.dataset.goto) { $("#summary").hidden = true; state.compareSid = state.sid; setView(t.dataset.goto); }
+      else if (t.dataset.nextScn) { $("#summary").hidden = true; selectScenario(t.dataset.nextScn); }
+      else if (t.hasAttribute("data-close-summary")) { $("#summary").hidden = true; $("#work").focus(); }
+      else if (t.dataset.ask !== undefined) {
+        var s = scenario(), pi = Number($("#t-asks").dataset.phase);
+        var remaining = (s.phases[pi].asks || []).filter(function (a) { return !state.asks.some(function (x) { return x.sid === s.id && x.q === a.q; }); });
+        var a = remaining[Number(t.dataset.ask)];
+        if (a) { state.asks.push({ sid: s.id, cursor: state.cursor, q: a.q, a: a.a, from: a.from }); state.rendered = state.cursor - 0.95; render(); announce(sender(a.from).name + " answered"); }
+      }
+      else if (t.id === "btn-play") { if (state.playing) { stopPlay(); render(); } else { if (blockedGate() >= 0) approve(blockedGate()); else play("play"); } }
+      else if (t.id === "btn-next") next();
+      else if (t.id === "btn-back") back();
+      else if (t.id === "btn-reset") reset();
+      else if (t.id === "btn-legacy") { state.legacy = !state.legacy; render(); }
+      else if (t.id === "btn-notes") { state.notes = !state.notes; render(); }
+      else if (t.id === "btn-tour") openTour();
+      else if (t.id === "tour-close") closeTour();
+      else if (t.id === "tour-skip") startDemo();
+      else if (t.id === "tour-back") { tourPage = Math.max(0, tourPage - 1); renderTour(); }
+      else if (t.id === "tour-next") { if (tourPage === tour.length - 1) startDemo(); else { tourPage += 1; renderTour(); } }
+    });
+    document.addEventListener("input", function (e) { if (e.target.matches(".calc input")) calc(); });
+    document.addEventListener("keydown", function (e) {
+      if (!$("#tour").hidden) {
+        if (e.key === "Escape") closeTour();
+        if (e.key === "ArrowRight" && tourPage < tour.length - 1) { tourPage += 1; renderTour(); }
+        if (e.key === "ArrowLeft" && tourPage > 0) { tourPage -= 1; renderTour(); }
+        if (e.key === "Tab") { // keep focus in the dialog
+          var f = $$("#tour button:not([disabled])"); var first = f[0], last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+        return;
+      }
+      if (!$("#summary").hidden && e.key === "Escape") { $("#summary").hidden = true; return; }
+      if (state.view !== "run" || e.metaKey || e.ctrlKey || e.altKey) return;
+      var tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      var k = e.key;
+      if (k === " " && tag !== "button") { e.preventDefault(); $("#btn-play").click(); }
+      else if (k === "ArrowRight") { e.preventDefault(); next(); }
+      else if (k === "ArrowLeft") { e.preventDefault(); back(); }
+      else if (k === "r" || k === "R") reset();
+      else if (k === "l" || k === "L") { state.legacy = !state.legacy; render(); }
+      else if (k === "n" || k === "N") { state.notes = !state.notes; render(); }
+    });
+    // deep link for rehearsals: #A-5 opens scenario A at the end of step 5
+    var vm = /^#(compare|value|arch)$/.exec(location.hash || "");
+    if (vm) { setView(vm[1]); return; }
+    var m = /^#([ABCD])(?:-(\d+))?$/.exec(location.hash || "");
+    if (m) {
+      state.sid = m[1];
+      if (m[2]) {
+        var tl = timeline(scenario()), pi = Math.min(Number(m[2]), tl.phaseEnd.length) - 1;
+        jumpTo(tl.phaseEnd[pi]);
+        return;
+      }
+    }
+    render();
+  }
+
+  document.addEventListener("DOMContentLoaded", bind);
+})();
+
+</script>
 </body>
 </html>
