@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-CA" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cut-to-Crew · Rogers fibre-cut agents demo</title>
+<meta name="description" content="Rogers × Microsoft: agentic fibre-cut incident management demo. NOC engineer in Teams on the left, agents and systems on the right.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#work">Skip to the demo</a>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true">C</span><span class="brand-n">Cut-to-Crew</span><span class="brand-s">Rogers × Microsoft · Fibre-cut agents</span></div>
+  <nav aria-label="Views" class="tabs">
+    <button type="button" data-view="run" aria-current="page">Live run</button>
+    <button type="button" data-view="compare" aria-current="false">Today vs agentic</button>
+    <button type="button" data-view="value" aria-current="false">Value</button>
+    <button type="button" data-view="arch" aria-current="false">Architecture</button>
+  </nav>
+  <button type="button" id="btn-tour" class="tour-btn"><span class="pulse" aria-hidden="true"></span>▶ Executive walkthrough</button>
+</header>
+
+<main>
+  <section id="view-run" class="view run" tabindex="-1" aria-label="Live run">
+    <div class="bar">
+      <div id="scenarios" class="segs" role="group" aria-label="Scenario"></div>
+      <ol id="phases" class="phases" aria-label="Steps"></ol>
+      <div class="ctrls" role="group" aria-label="Playback">
+        <button type="button" id="btn-back" class="btn" aria-keyshortcuts="ArrowLeft" aria-label="Back">◀ <span>Back</span></button>
+        <button type="button" id="btn-play" class="btn" aria-keyshortcuts="Space">▶ <span>Play</span></button>
+        <button type="button" id="btn-next" class="btn" aria-keyshortcuts="ArrowRight">⏭ <span>Next</span></button>
+        <button type="button" id="btn-reset" class="btn btn-ghost" aria-keyshortcuts="R">↺ <span>Restart</span></button>
+        <span class="speed" role="group" aria-label="Speed"><button type="button" data-speed="1" aria-pressed="true">1×</button><button type="button" data-speed="2" aria-pressed="false">2×</button><button type="button" data-speed="4" aria-pressed="false">4×</button></span>
+        <button type="button" id="btn-legacy" class="btn btn-toggle" aria-pressed="false" aria-keyshortcuts="L">Show today</button>
+        <button type="button" id="btn-notes" class="btn btn-toggle" aria-pressed="true" aria-keyshortcuts="N">Notes</button>
+      </div>
+    </div>
+    <div class="setup-row"><p id="runstate" class="runstate" aria-live="polite">Ready</p><p id="setup" class="setup"></p></div>
+
+    <div id="work" class="split" tabindex="-1" aria-label="Incident run">
+      <section class="pane left" aria-labelledby="left-h">
+        <h2 id="left-h" class="pane-h"><span class="dot dot-teams" aria-hidden="true"></span>NOC engineer · Microsoft Teams <small>Alex Morgan, Transport NOC</small></h2>
+        <div class="teams">
+          <div class="t-rail" aria-hidden="true"><span>Activity</span><span class="on">Chat</span><span>Teams</span><span>Calendar</span></div>
+          <div class="t-side"><p class="t-side-h">Chat</p><ul id="t-list" class="t-list" aria-label="Chats"></ul></div>
+          <div class="t-conv">
+            <div id="t-head" class="t-head"></div>
+            <div id="t-msgs" class="t-msgs" role="log" aria-live="polite" aria-label="Conversation"></div>
+            <div id="t-asks" class="t-asks"></div>
+            <div class="t-compose" aria-hidden="true">Type a message</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pane right" aria-labelledby="right-h">
+        <h2 id="right-h" class="pane-h"><span class="dot dot-sys" aria-hidden="true"></span>Behind the scenes · agents and Rogers systems</h2>
+        <div class="r-top">
+          <figure class="r-map"><div id="map"></div><figcaption id="map-cap"></figcaption></figure>
+          <div id="clock" class="clock"></div>
+        </div>
+        <div id="essentials" class="essentials"></div>
+        <div id="board" class="board"></div>
+        <div class="console"><p class="console-h">Agent trace</p><ol id="log" class="log" aria-label="Agent trace"></ol></div>
+      </section>
+    </div>
+    <aside id="notes" class="notes" aria-label="Presenter notes"></aside>
+  </section>
+
+  <section id="view-compare" class="view page" tabindex="-1" aria-labelledby="cmp-title" hidden>
+    <div class="pg-head"><h1 id="cmp-title">Today versus agentic</h1><p>The same incident, the same people and systems. What changes is who does the collation, and how fast a person can decide.</p></div>
+    <div class="pg"></div>
+  </section>
+  <section id="view-value" class="view page" tabindex="-1" aria-labelledby="val-title" hidden>
+    <div class="pg-head"><h1 id="val-title">Value</h1><p>What faster detection, diagnosis and dispatch are worth to Rogers.</p></div>
+    <div class="pg"></div>
+  </section>
+  <section id="view-arch" class="view page" tabindex="-1" aria-labelledby="arch-title" hidden>
+    <div class="pg-head"><h1 id="arch-title">Architecture</h1><p>Agents in Teams, on top of the systems Rogers already runs. Correlation stays in IBM Concert; the agents add enrichment, coordination and verification.</p></div>
+    <div class="pg"></div>
+  </section>
+</main>
+
+<footer class="foot">Demo with simulated data: names, IDs, readings and times are fictional. Not a production system.</footer>
+
+<div id="summary" class="overlay" hidden>
+  <div class="dialog wide" role="dialog" aria-modal="true" aria-labelledby="summary-h"><div id="summary-body"></div></div>
+</div>
+
+<div id="tour" class="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="tour-h" aria-describedby="tour-l">
+    <button type="button" id="tour-close" class="x" aria-label="Close walkthrough">×</button>
+    <p id="tour-k" class="tour-k"></p>
+    <h2 id="tour-h"></h2>
+    <p id="tour-l" class="tour-l"></p>
+    <div id="tour-b" class="tour-b"></div>
+    <div id="tour-dots" class="tour-dots" aria-hidden="true"></div>
+    <div class="tour-actions">
+      <button type="button" id="tour-skip" class="btn btn-ghost">Skip, start the demo</button>
+      <span><button type="button" id="tour-back" class="btn">← Back</button> <button type="button" id="tour-next" class="btn btn-primary">Next →</button></span>
+    </div>
+    <p id="tour-live" class="sr" aria-live="polite"></p>
+  </div>
+</div>
+<p id="live" class="sr" aria-live="polite"></p>
+
+<script src="assets/scenarios.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
